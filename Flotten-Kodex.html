@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StrategoSpace · Flotten-Kodex</title>
+<title>StrategoSpace · Wiki &amp; Flotten-Kodex</title>
 <style>
 :root{
   color-scheme: dark;
@@ -177,6 +177,25 @@ code{font-family:ui-monospace,Consolas,monospace}
 #tip b{font-weight:650}
 #tip .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--good);color:#fff;padding:8px 16px;border-radius:8px;font-size:14px;display:none;z-index:120}
+/* Wiki */
+.ngrp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);align-self:center;padding:0 4px 0 14px;white-space:nowrap}
+.ngrp:first-child{padding-left:0}
+.wiki{display:grid;grid-template-columns:210px minmax(0,1fr);gap:18px}
+@media (max-width:880px){.wiki{grid-template-columns:1fr}.toc{position:static!important}}
+.toc{position:sticky;top:130px;align-self:start;display:flex;flex-direction:column;gap:2px}
+.toc a{color:var(--muted);text-decoration:none;padding:6px 10px;border-left:2px solid var(--line);font-size:14px}
+.toc a:hover{color:var(--text);border-left-color:var(--accent)}
+.wsec{scroll-margin-top:130px}
+.wsec h3{margin-bottom:10px}
+.wlink{cursor:pointer;transition:border-color .15s} .wlink:hover{border-color:var(--accent)}
+kbd{display:inline-block;font:600 12px ui-monospace,Consolas,monospace;padding:1px 6px;border-radius:5px;background:var(--panel2);border:1px solid var(--axis);border-bottom-width:2px;color:var(--text);white-space:nowrap}
+.search{position:relative}
+.search input{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;font-size:14px;width:230px}
+#sres{position:absolute;right:0;top:40px;width:440px;max-width:90vw;max-height:65vh;overflow:auto;background:#0a0d15f7;border:1px solid var(--axis);border-radius:10px;display:none;z-index:60;box-shadow:0 12px 32px #000a}
+#sres button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);padding:8px 12px;cursor:pointer;font:inherit;font-size:14px}
+#sres button span{display:block;font-size:12px;color:var(--muted)}
+#sres button:hover{background:var(--panel2)}
+#sres .none{padding:10px 12px;color:var(--muted);font-size:13px}
 footer{color:var(--faint);font-size:12px;text-align:center;padding:30px}
 </style>
 </head>
@@ -185,13 +204,22 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding:30px}
   <div class="hrow">
     <div class="brand">
       <div class="logo"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M18 10 L4 3 L7 9 L2 9 L2 11 L7 11 L4 17 Z" fill="#fff"/></svg></div>
-      <div><h1>StrategoSpace · Flotten-Kodex</h1><div class="sub">7 Schiffstypen · 5 Zeitstufen · 10 Spezialfähigkeiten · 6 Kulturen</div></div>
+      <div><h1>StrategoSpace · Wiki &amp; Flotten-Kodex</h1><div class="sub">3D-Simulator · 7 Schiffstypen · 5 Zeitstufen · 10 Spezialfähigkeiten · 6 Kulturen</div></div>
     </div>
+    <div class="search"><input type="search" id="sq" placeholder="Wiki durchsuchen …" aria-label="Wiki durchsuchen" autocomplete="off"><div id="sres"></div></div>
     <div class="cult-pick">Kultur-Filter
       <select id="cultSel" aria-label="Kultur auswählen"></select>
     </div>
   </div>
   <nav id="nav">
+    <span class="ngrp">Spiel</span>
+    <button data-tab="simulator">Simulator</button>
+    <button data-tab="feldschlacht">Feldschlacht</button>
+    <button data-tab="sandbox">Sandbox</button>
+    <button data-tab="werft">Werft</button>
+    <button data-tab="steuerung">Steuerung</button>
+    <button data-tab="mechanik">Gefechtsmechanik</button>
+    <span class="ngrp">Kodex</span>
     <button data-tab="overview">Übersicht</button>
     <button data-tab="ships">Schiffstypen</button>
     <button data-tab="matrix">Zeitstufen-Matrix</button>
@@ -203,6 +231,12 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding:30px}
 </header>
 
 <main>
+  <section class="tab" id="tab-simulator"></section>
+  <section class="tab" id="tab-feldschlacht"></section>
+  <section class="tab" id="tab-sandbox"></section>
+  <section class="tab" id="tab-werft"></section>
+  <section class="tab" id="tab-steuerung"></section>
+  <section class="tab" id="tab-mechanik"></section>
   <section class="tab" id="tab-overview"></section>
   <section class="tab" id="tab-ships"></section>
   <section class="tab" id="tab-matrix"></section>
@@ -211,7 +245,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding:30px}
   <section class="tab" id="tab-compare"></section>
   <section class="tab" id="tab-rules"></section>
 </main>
-<footer>StrategoSpace Flotten-Kodex · Basisdaten v1 · alle Werte sind Designvorschläge und über „Regeln &amp; Export“ als JSON verfügbar</footer>
+<footer>StrategoSpace Wiki &amp; Flotten-Kodex · Basisdaten v1 · Simulator 0.1 · alle Werte über „Regeln &amp; Export“ als JSON verfügbar · Links wie <code>#feldschlacht/kosten</code> führen direkt zu einem Abschnitt</footer>
 <div id="tip"></div>
 <div id="toast"></div>
 
@@ -681,6 +715,7 @@ function renderOverview(){
       <p>Dieser Kodex definiert <b>sieben Schiffstypen</b> vom 35-Meter-Jäger bis zum zwei Kilometer langen Stadtschiff, jeweils in <b>fünf Zeitstufen</b>. Jede Stufe legt Titanschilde, Reflektivlaser-Abwehr, Magnetschilde, EMP-Schutz und Bewaffnung fest.</p>
       <p>Darüber liegen <b>Kulturen &amp; Rassen</b>: Sie verändern dieselben Basiswerte über Multiplikatoren, Stufen-Verschiebungen und eine eigene Signatur-Fähigkeit. So entstehen aus <b>einem Muster</b> beliebig viele unterschiedliche Einheiten. Wähle oben rechts eine Kultur, und alle Werte im Kodex passen sich an.</p>
       <p class="muted small">Tipp: Über jedem Diagramm und jeder Zelle zeigt ein Hover-Fenster Details. Klicke auf einen Schiffstyp, um seine Datenkarte zu öffnen.</p>
+      <p class="note small">Neu: Der <a href="#simulator">3D-Simulator</a> lässt alle diese Schiffe gegeneinander fliegen – mit den Modi <a href="#feldschlacht">Feldschlacht</a> und <a href="#sandbox">Sandbox</a>, der <a href="#werft">Werft</a> und einer Seite zur <a href="#mechanik">Gefechtsmechanik</a>.</p>
     </div>
     <div class="panel">
       <h4>Die drei Schutzschichten</h4>
@@ -1129,6 +1164,335 @@ units = [Unit(**{k: u[k] for k in keys}) for u in data["units"]]</code></pre></d
 }
 
 /* =====================================================================
+   WIKI: DER 3D-SIMULATOR (Spielmodi, Steuerung, Gefechtsmechanik)
+   Werte entsprechen dem Python-Simulator (game/data.py, game/sim.py)
+   ===================================================================== */
+const SIM = {
+  runde: 10, struktur: 0.5, laserPuls: 30, dmgExp: 0.6,
+  move: {1:{v:170,turn:.50}, 2:{v:190,turn:.70}, 3:{v:120,turn:.35}, 4:{v:260,turn:1.10}, 5:{v:420,turn:2.20}, 6:{v:70,turn:.17}, 7:{v:35,turn:.07}},
+  cost: {1:260, 2:150, 3:420, 4:70, 5:14, 6:900, 7:4200},
+  budgets: [1500, 3000, 6000, 12000, 25000],
+};
+const simCost = (tid, lv) => Math.round(SIM.cost[tid]*(1+0.3*(lv-1))/5)*5;
+const simHP = s => s.titan*s.len*SIM.struktur;
+const simSP = joule => Math.pow(Math.max(0, joule)/1e6, SIM.dmgExp);
+const deg = r => nf(r*180/Math.PI);
+const kbd = k => k.split('+').map(x=>`<kbd>${x.trim()}</kbd>`).join('+');
+
+/* Seitenaufbau: Inhaltsverzeichnis links, Abschnitte rechts */
+function wikiPage(tab, kicker, title, intro, sections){
+  return `<div class="wiki">
+    <aside class="toc"><h4>${kicker}</h4>${sections.map(s=>`<a href="#${tab}/${s.id}" data-anchor="${s.id}">${s.title}</a>`).join('')}</aside>
+    <div class="wbody">
+      <div class="panel"><h4>${kicker}</h4><h2>${title}</h2>${intro}</div>
+      ${sections.map(s=>`<div class="panel mt wsec" id="w-${s.id}"><h3>${s.title}</h3>${s.html}</div>`).join('')}
+    </div></div>`;
+}
+const WIKI = {};      // Seiteninhalte (auch fuer die Suche)
+
+WIKI.simulator = () => ({kicker:'Spiel', title:'Der 3D-Raumschlachtsimulator', intro:`
+  <p>StrategoSpace setzt diesen Kodex in einen <b>echten 3D-Simulator</b> um: Schiffe aller sechs Kulturen fliegen frei im Raum –
+  ohne Boden, ohne Ebene. Sie heben und senken den Bug, um zu steigen oder zu sinken, rollen in die Kurven und kämpfen mit
+  sichtbaren Geschossen, Laserstrahlen und zielsuchenden Torpedos. Alle Kampfwerte kommen direkt aus diesem Kodex.</p>
+  <div class="grid g3 mt">
+    <div class="stat wlink" data-goto-tab="feldschlacht"><div class="l">Spielmodus</div><div class="v">Feldschlacht</div><div class="d">Budget, Aufstellung, Gefecht gegen die KI</div></div>
+    <div class="stat wlink" data-goto-tab="sandbox"><div class="l">Spielmodus</div><div class="v">Sandbox</div><div class="d">Schiffe frei setzen, auch mitten im Gefecht</div></div>
+    <div class="stat wlink" data-goto-tab="werft"><div class="l">Ansicht</div><div class="v">Werft</div><div class="d">Alle 42 Schiffsmodelle ansehen und vergleichen</div></div>
+  </div>`, sections:[
+  {id:'start', title:'Installation & Start', html:`
+    <p>Benötigt wird Python 3.10 oder neuer. Im Projektordner:</p>
+    <pre><code>pip install -r requirements.txt
+python main.py          # oder Doppelklick auf start.bat</code></pre>
+    <p class="muted small">Pakete: <code>pygame</code> (Fenster, Eingabe, Ton), <code>moderngl</code> (OpenGL-3.3-Grafik), <code>numpy</code>;
+    optional <code>scipy</code> für schnellere Nachbarsuche in großen Schlachten. Grafiken und Töne werden beim Start erzeugt – es gibt keine Bild- oder Tondateien.</p>`},
+  {id:'menu', title:'Hauptmenü', html:`
+    <p>Im Hintergrund läuft ein <b>Schaukampf</b> zweier zufälliger Kulturen; die Kamera kreist langsam um das Geschehen.
+    Ist eine Seite besiegt, beginnt sofort ein neuer.</p>
+    <table><tbody>
+      <tr><td><b>Feldschlacht</b></td><td>Zwei Flotten, gleiches Budget – <a href="#feldschlacht">Details</a></td></tr>
+      <tr><td><b>Sandbox</b></td><td>Freies Experimentierfeld – <a href="#sandbox">Details</a></td></tr>
+      <tr><td><b>Werft</b></td><td>Modellbetrachter mit Datenblatt – <a href="#werft">Details</a></td></tr>
+      <tr><td><b>Flotten-Kodex</b></td><td>öffnet dieses Wiki im Browser</td></tr>
+      <tr><td><b>Einstellungen</b></td><td>Schriftgröße, Oberflächen-Stil (Klassisch, Chronik, Gefechtsstand), Lautstärke, FPS-Anzeige, Vollbild</td></tr>
+    </tbody></table>`},
+  {id:'look', title:'Wie die Kulturen aussehen', html:`
+    <p>Jedes Schiff wird aus Grundkörpern prozedural gebaut, in echter Länge (Jäger 35 m bis Giant 2 km). Jede Kultur hat eine eigene Formensprache:</p>
+    <div class="grid g2">${CULTURES.map(c=>`<div class="stat" style="border-left:4px solid ${c.color}"><div class="v" style="font-size:16px;color:${c.color}">${c.name}</div><div class="small">${SIM_LOOK[c.id]}</div></div>`).join('')}</div>
+    <p class="small muted mt">Teamfarben (Rot, Blau, Grün, Gelb) erscheinen als Lackierung auf jedem Rumpf; Triebwerke leuchten in der Farbe der Kultur. Beschädigte Schiffe bekommen Rußflecken und glühende Risse, getroffene Schiffe blitzen auf.</p>`},
+  {id:'scale', title:'Maßstab & Darstellung', html:`
+    <ul class="clean">
+      <li>Alle Längen und Geschwindigkeiten sind echte Meter und Meter pro Sekunde. Eine Feldschlacht spielt auf 20–30 km.</li>
+      <li>Schiffe, die auf dem Bildschirm kleiner als ein paar Bildpunkte sind, erhalten ein <b>Typ-Symbol</b> in Teamfarbe (Dreieck = Jäger, Raute = Korvette, Quadrat = Kreuzer, Sechseck = Träger, Kreis = Giant).</li>
+      <li>Ein waagrechtes <b>Orientierungsgitter</b> dient als Bezugsebene. Ausgewählte Schiffe zeigen ihre Höhe als <b>Lot</b> auf diese Ebene – so liest man die Tiefe im Raum.</li>
+      <li>Vier Schauplätze: Nebel von Kor, Orbit über Terra Nova, Glutkessel, Tiefer Raum.</li>
+      <li>Testbilder ohne Bedienung: <code>python main.py --test battle --out bild.png</code> (Modi: menu, werft, vergleich, flotte, sandbox, deploy, battle, nah).</li>
+    </ul>`},
+]});
+
+const SIM_LOOK = {
+  terra:'Graue, achteckige Stahlrümpfe, Brückentürme, Teamstreifen, Kennnummern. Der Giant ist eine Arkologie aus Wohntürmen mit erleuchteten Fenstern und Flugdeck.',
+  vael:'Facettierte violette Kristallkörper mit leuchtenden Graten und Splitterbündeln. Träger „Lichtgarten“ mit Blütenblättern, Giant „Sonnenkristall“ mit Strahlenkranz und Lichtringen.',
+  krag:'Dunkle Eisenkeile, Rammsporne aus Knochen, rostige Panzerplatten, glühende Schlitze und Zinnen.',
+  ixari:'Gezüchtete, segmentierte Insektenkörper mit Beinen, Mandibeln, Membranflügeln, Biolumineszenz und Brutsäcken.',
+  konv:'Mattschwarze, perfekte Geometrie mit goldenen Datenlinien und Ringen. Giant „Monolith“: eine Platte mit Orbitalringen und schwebenden Würfeln.',
+  aurel:'Bunte, geflickte Rundrümpfe mit Frachtcontainern und Solarsegeln. Giant „Heimatschiff“ mit Habitatring und Gartenkuppeln.',
+};
+
+WIKI.feldschlacht = () => { const c=cult(); return {kicker:'Spielmodus', title:'Feldschlacht', intro:`
+  <p>Zwei Flotten mit <b>gleichem Budget</b> treffen aufeinander. Du wählst Kultur, Gegner, Zeitstufe und Budget, kaufst deine Flotte,
+  stellst sie in deiner <b>3D-Aufstellungszone</b> auf und führst sie gegen die KI.</p>`, sections:[
+  {id:'einstellungen', title:'1 · Einstellungen', html:`
+    <table><tbody>
+      <tr><td><b>Deine Kultur</b></td><td>eine der sechs Kulturen; ihre Modifikatoren und Signatur gelten für alle deine Schiffe</td></tr>
+      <tr><td><b>Gegner</b></td><td>feste Kultur oder <i>Zufall</i> (nie dieselbe wie deine)</td></tr>
+      <tr><td><b>Zeitstufe</b></td><td>1 Pionier … 5 Aszendenz – gilt für beide Flotten</td></tr>
+      <tr><td><b>Budget</b></td><td>${SIM.budgets.map(b=>nf(b)).join(' · ')} Punkte</td></tr>
+      <tr><td><b>Schauplatz</b></td><td>Hintergrund (Nebel, Planet, Sonne) – rein optisch</td></tr>
+    </tbody></table>`},
+  {id:'kosten', title:'2 · Flotte kaufen – Kosten', html:`
+    <p>Kosten = Grundpreis × (1 + 0,3 × (Stufe − 1)), auf 5 gerundet. Jäger werden in <b>Staffeln zu 6</b> gekauft.
+    Der Knopf <b>Vorschlag</b> füllt das Budget mit einer zufälligen, ausgewogenen Flotte.</p>
+    <table><thead><tr><th>Typ</th><th>Klasse (${c.name})</th>${[1,2,3,4,5].map(l=>`<th class="r">St. ${l}</th>`).join('')}</tr></thead><tbody>
+    ${TYPES.map(t=>`<tr><td>${t.name}</td><td style="color:${c.color}">${c.classes[t.id]}</td>${[1,2,3,4,5].map(l=>`<td class="r">${nf(simCost(t.id,l))}</td>`).join('')}</tr>`).join('')}
+    </tbody></table>
+    <p class="small muted mt">Ein Giant passt erst ab 6.000 Punkten ins Budget (Stufe 1: 4.200). Die KI kauft gewichtet zufällig: viele Zerstörer und Fregatten, einige Kreuzer und Korvetten, Jägerstaffeln, selten Träger (höchstens 60 % des Budgets) und Giants (höchstens 70 %).</p>`},
+  {id:'aufstellung', title:'3 · Aufstellung in 3D', html:`
+    <p>Jede Seite hat eine quaderförmige Zone von <b>9 × 5 × 6,5 km</b> (Breite × Höhe × Tiefe), 6,5–13 km vom Zentrum entfernt.
+    Deine Zone ist grün umrandet, die gegnerische rot. Die Flotte wird automatisch in Reihen aufgestellt:</p>
+    <p class="note">vorn Korvetten und Jäger → Fregatten → Zerstörer → Kreuzer → Träger → hinten Giants. Die Reihen sind in der Höhe gestaffelt.</p>
+    <ul class="clean">
+      <li>Schiffe wählen und per <b>Rechtsklick</b> versetzen – sie springen sofort an die neue Stelle (innerhalb der Zone).</li>
+      <li>${kbd('Umschalt')} + rechte Maustaste gedrückt halten und die Maus hoch/runter bewegen: <b>Höhe</b> festlegen.</li>
+      <li><b>Neu aufstellen</b> ordnet alles wieder automatisch; <b>Leeren</b> verkauft die ganze Flotte.</li>
+      <li>Die gegnerische Flotte ist schon zu sehen – du kannst auf ihre Aufstellung reagieren.</li>
+    </ul>`},
+  {id:'gefecht', title:'4 · Gefecht', html:`
+    <p>Mit <b>Gefecht beginnen</b> startet die Simulation. Ohne Befehl jagen deine Schiffe selbstständig (<i>freie Jagd</i>) nach ihrer
+    Rolle – siehe <a href="#mechanik/ki">Verhalten der Schiffe</a>. Du kannst jederzeit eingreifen: Ziele zuweisen, Gruppen verlegen,
+    in die Höhe ausweichen, Positionen halten. ${kbd('Esc')} pausiert und bietet <i>Aufgeben</i> an.</p>
+    <p>Getarnte Gegner (Phasenschleier) sind für dich unsichtbar, bis eines deiner Schiffe näher als 1,3 km kommt oder ein Kommando-Netz sie in 3,5 km aufdeckt.</p>`},
+  {id:'ende', title:'5 · Sieg & Revanche', html:`
+    <p>Die Schlacht endet, wenn nur noch eine Seite Schiffe hat. Die Auswertung zeigt je Seite Abschüsse, Verluste und verursachten Schaden.</p>
+    <table><tbody>
+      <tr><td><b>Revanche</b></td><td>exakt dieselben Flotten und Aufstellungen noch einmal</td></tr>
+      <tr><td><b>Neue Feldschlacht</b></td><td>zurück zu den Einstellungen (die Auswahl bleibt erhalten)</td></tr>
+      <tr><td><b>Hauptmenü</b></td><td>zurück ins Menü</td></tr>
+    </tbody></table>`},
+]};};
+
+WIKI.sandbox = () => ({kicker:'Spielmodus', title:'Sandbox', intro:`
+  <p>Das freie Experimentierfeld: Setze Schiffe jeder Kultur, Zeitstufe und Seite in beliebiger Höhe in den Raum – vor dem Gefecht
+  oder mitten hinein. Die Sandbox endet nie von selbst; neue Schiffe kämpfen sofort mit. Zum Start steht ein kleines Beispielgefecht
+  (Terraner gegen Kraggar) bereit, die Zeit ist angehalten.</p>`, sections:[
+  {id:'werkzeug', title:'Werkzeugkasten', html:`
+    <table><tbody>
+      <tr><td><b>Kultur</b></td><td>Terra, Vael, Kraggar, Ixari, Konvergenz, Aurel</td></tr>
+      <tr><td><b>Schiffstyp</b></td><td>Zerstörer, Fregatte, Kreuzer, Korvette, Jäger, Träger, Giant</td></tr>
+      <tr><td><b>Zeitstufe</b></td><td>1–5</td></tr>
+      <tr><td><b>Seite</b></td><td>Rot, Blau, Grün, Gelb – bis zu vier Parteien, jeder gegen jeden</td></tr>
+      <tr><td><b>Anzahl</b></td><td>1, 3, 5, 10 oder 20 Schiffe je Klick</td></tr>
+      <tr><td><b>Formation</b></td><td><b>Block</b> (Würfelgitter), <b>Linie</b> (nebeneinander), <b>Keil</b> (Pfeilspitze), <b>Kugel</b> (Fibonacci-Kugel, in alle Richtungen)</td></tr>
+      <tr><td><b>Setzebene</b></td><td>Höhe, auf der gesetzt wird: Knöpfe −/+/0 oder ${kbd('Umschalt')} + Mausrad</td></tr>
+    </tbody></table>`},
+  {id:'setzen', title:'Setzen', html:`
+    <p>Ist <b>Setzen</b> aktiv (${kbd('P')}), zeigt ein Kreis unter der Maus, wo die Gruppe erscheint – mit Lot zur Bezugsebene, wenn die
+    Setzebene nicht auf Höhe 0 liegt. Ein <b>Linksklick</b> setzt die Gruppe. Sie blickt automatisch zum Schwerpunkt der Gegner.
+    Die neue Gruppe ist gleich ausgewählt und kann sofort Befehle bekommen.</p>
+    <p>Ist Setzen aus, funktioniert die Maus wie im Gefecht (wählen, Befehle). In der Sandbox kannst du <b>alle Seiten</b> steuern.</p>`},
+  {id:'knoepfe', title:'Weitere Knöpfe', html:`
+    <table><tbody>
+      <tr><td><b>Zufallsschlacht</b></td><td>zwei zufällige Kulturen, zufällige Stufe, Flotten in zufälligen Formationen – läuft sofort los</td></tr>
+      <tr><td><b>Alles leeren</b></td><td>leerer Raum</td></tr>
+      <tr><td><b>Schauplatz</b></td><td>Hintergrund wechseln</td></tr>
+      <tr><td>${kbd('Entf')}</td><td>ausgewählte Schiffe entfernen</td></tr>
+    </tbody></table>`},
+  {id:'ideen', title:'Experimente', html:`
+    <ul class="clean">
+      <li>Eine Kugel aus 20 Jägern gegen einen einzelnen Kreuzer: Wie gut halten Automatikgeschütze den Schwarm?</li>
+      <li>Vael-Laser gegen Kraggar-Panzer (Reflektiv gegen Magnetschild) auf gleicher Stufe.</li>
+      <li>Ein Giant der Stufe 1 gegen zehn Zerstörer der Stufe 5.</li>
+      <li>Vier Seiten, vier Kulturen in den vier Raumrichtungen – wer überlebt?</li>
+      <li>Höhenangriff: eine Gruppe 3 km über, eine 3 km unter den Gegner setzen.</li>
+    </ul>`},
+]});
+
+WIKI.werft = () => ({kicker:'Ansicht', title:'Werft', intro:`
+  <p>Der Modellbetrachter: alle sieben Schiffstypen jeder Kultur in 3D, mit vollständigem Datenblatt für die gewählte Zeitstufe.</p>`, sections:[
+  {id:'ansichten', title:'Drei Ansichten', html:`
+    <table><tbody>
+      <tr><td><b>Einzeln</b></td><td>ein Schiff dreht sich langsam im Raum; Kamera frei beweglich</td></tr>
+      <tr><td><b>Kulturvergleich</b></td><td>derselbe Schiffstyp in allen sechs Kulturen nebeneinander</td></tr>
+      <tr><td><b>Ganze Flotte</b></td><td>alle sieben Typen einer Kultur maßstabsgetreu – vom 35-m-Jäger bis zum 2-km-Giant</td></tr>
+    </tbody></table>`},
+  {id:'datenblatt', title:'Datenblatt', html:`
+    <p>Länge, Besatzung, Titanpanzer, Struktur (SP), Reflex/Magnet/EMP, Wendigkeit, Geschwindigkeit, Drehrate, Kosten, Hangar,
+    alle Waffengruppen mit Schaden je Schuss und Reichweite, die Fähigkeiten (grau: erst ab höherer Stufe) und die Kultur-Signatur.</p>`},
+  {id:'tasten', title:'Bedienung', html:`
+    <p>${kbd('Tab')} nächster Schiffstyp · ${kbd('Leertaste')} Drehung an/aus · rechte Maus ziehen: Kamera drehen · Mausrad: Zoom · ${kbd('Esc')} zurück.</p>`},
+]});
+
+WIKI.steuerung = () => ({kicker:'Spiel', title:'Steuerung', intro:`
+  <p>Alles ist mit Maus und Tastatur bedienbar. ${kbd('F1')} blendet im Spiel jederzeit die Kurzhilfe ein.</p>`, sections:[
+  {id:'kamera', title:'Kamera', html:`
+    <table><tbody>
+      <tr><td>${kbd('W')} ${kbd('A')} ${kbd('S')} ${kbd('D')} / Pfeiltasten</td><td>Kamera waagrecht schieben</td></tr>
+      <tr><td>${kbd('R')} / ${kbd('F')}</td><td>Kamera hoch / runter</td></tr>
+      <tr><td>${kbd('Q')} / ${kbd('E')}, rechte oder mittlere Maus ziehen</td><td>um den Fokus drehen</td></tr>
+      <tr><td>${kbd('Bild ↑')} / ${kbd('Bild ↓')}, Maus ziehen</td><td>neigen – bis fast senkrecht, auch von unten</td></tr>
+      <tr><td>Mausrad, ${kbd('+')} / ${kbd('−')}</td><td>Zoom (25 m bis 90 km)</td></tr>
+      <tr><td>Doppelklick auf ein Schiff</td><td>Kamera folgt dem Schiff (endet beim Schieben)</td></tr>
+      <tr><td>${kbd('C')}</td><td>Kamera auf die Auswahl</td></tr>
+    </tbody></table>`},
+  {id:'auswahl', title:'Auswählen', html:`
+    <table><tbody>
+      <tr><td>Linksklick</td><td>Schiff wählen (Klick ins Leere: Auswahl aufheben)</td></tr>
+      <tr><td>Rahmen ziehen</td><td>alle Schiffe im Rahmen</td></tr>
+      <tr><td>${kbd('Umschalt')} + Klick / Rahmen</td><td>zur Auswahl hinzufügen oder entfernen</td></tr>
+      <tr><td>Doppelklick</td><td>alle sichtbaren Schiffe dieses Typs</td></tr>
+      <tr><td>${kbd('Strg+A')}</td><td>alle eigenen Schiffe</td></tr>
+      <tr><td>${kbd('Esc')}</td><td>Auswahl aufheben</td></tr>
+    </tbody></table>
+    <p class="small muted mt">Klick auf ein gegnerisches Schiff zeigt dessen Datenblatt; Mausüber zeigt Klasse, Struktur, Tempo und Höhe.</p>`},
+  {id:'befehle', title:'Befehle in 3D', html:`
+    <table><tbody>
+      <tr><td>Rechtsklick auf Gegner</td><td><b>Angriff</b> – die Auswahl konzentriert sich auf dieses Ziel (rote Befehlslinie)</td></tr>
+      <tr><td>Rechtsklick in den Raum</td><td><b>Flug</b> zum Punkt auf der Höhenebene der Auswahl (grüne Linie); die Formation bleibt erhalten</td></tr>
+      <tr><td>${kbd('Umschalt')} + rechte Maus halten, Maus hoch/runter</td><td><b>Zielhöhe</b>: ein Lot wächst aus dem Fußpunkt, die Höhe wird angezeigt; Loslassen gibt den Befehl</td></tr>
+      <tr><td>${kbd('H')} Halt</td><td>stoppen und Position halten; Waffen feuern weiter</td></tr>
+      <tr><td>${kbd('G')} Frei</td><td>freie Jagd nach Schiffsrolle (Standard)</td></tr>
+      <tr><td>${kbd('L')} Linien</td><td>Befehlslinien ein/aus</td></tr>
+    </tbody></table>
+    <p class="note mt">Schiffe fliegen echte 3D-Bahnen: Für einen höher gelegenen Punkt heben sie den Bug und steigen, statt senkrecht zu „schweben“. Großschiffe drehen erst, dann beschleunigen sie.</p>`},
+  {id:'zeit', title:'Zeit', html:`
+    <p>${kbd('Leertaste')} Pause · ${kbd('1')} ¼× · ${kbd('2')} ½× · ${kbd('3')} 1× · ${kbd('4')} 2× · ${kbd('5')} 4× · ${kbd('6')} 8× – auch über die Leiste unten rechts.
+    In der Pause lassen sich Befehle geben.</p>`},
+]});
+
+WIKI.mechanik = () => { const c=cult(); return {kicker:'Spiel', title:'Gefechtsmechanik des Simulators', intro:`
+  <p>So rechnet der Simulator. Er übernimmt Waffen, Panzer, Fähigkeiten und Kulturen aus diesem Kodex und übersetzt sie in
+  Flug, Feuer und Schaden in Echtzeit. Eine <b>Gefechtsrunde dauert ${SIM.runde} s</b>: Jede Waffengruppe feuert ihre Rohre einmal je Runde,
+  aufgeteilt auf mehrere gestaffelte Feuerstöße.</p>
+  <p class="small muted">Hinweis: Der <a href="#compare">Gefechtsrechner</a> rechnet in Joule mit eigenem Struktur-Faktor; der Simulator staucht die Energien zu Schadenspunkten (SP), damit Gefechte Minuten statt Sekunden dauern. Die Verhältnisse bleiben gleich.</p>`, sections:[
+  {id:'flug', title:'Flug in 3D', html:`
+    <p>Jedes Schiff hat eine Bugrichtung und einen Oben-Vektor. Es dreht den Bug mit seiner <b>Drehrate</b> zum Ziel, beschleunigt mit 35 % der
+    Höchstgeschwindigkeit je Sekunde und bremst vor dem Ziel ab. Großschiffe beschleunigen erst voll, wenn der Bug ungefähr stimmt.
+    In Kurven <b>rollen</b> sie: Jäger bis 63°, Korvetten bis 29°, Großschiffe nur leicht. Schiffe halten Abstand zueinander;
+    beim Gedränge weicht das leichtere aus.</p>
+    <table><thead><tr><th>Typ</th><th class="r">Höchstgeschw.</th><th class="r">Drehrate</th><th class="r">Struktur St. 1 → 5 (${c.name})</th></tr></thead><tbody>
+    ${TYPES.map(t=>`<tr><td>${t.name}</td><td class="r">${SIM.move[t.id].v} m/s</td><td class="r">${deg(SIM.move[t.id].turn)} °/s</td><td class="r">${nf(simHP(build(t.id,1,c.id)))} → ${nf(simHP(build(t.id,5,c.id)))} SP</td></tr>`).join('')}
+    </tbody></table>
+    <p class="small muted mt">Jeder Wendigkeitspunkt über/unter dem Typwert ändert Tempo um 6 % und Drehrate um 8 % (z. B. Aurel +2, Kraggar −2).</p>`},
+  {id:'ki', title:'Verhalten der Schiffe (freie Jagd)', html:`
+    <table><tbody>
+      <tr><td><b>Frontkanonen-Schiffe</b><br><span class="small muted">Zerstörer, Korvette</span></td><td>richten den Bug auf das Ziel und halten 85 % ihrer Gefechtsdistanz – die Hauptkanone feuert nur in einem engen Kegel nach vorn.</td></tr>
+      <tr><td><b>Breitseiten-Schiffe</b><br><span class="small muted">Fregatte, Kreuzer</span></td><td>umkreisen das Ziel auf einer <b>eigenen, schräg im Raum liegenden Bahn</b> und drehen ihm die Breitseite zu. Jedes Schiff hat eine andere Bahnachse – Angriffe kommen von oben, unten und von der Seite.</td></tr>
+      <tr><td><b>Träger</b></td><td>bleiben auf 9 km Abstand und starten alle 1,6 s ein Schiff aus dem Hangar: erst die Jäger, dann die Korvetten.</td></tr>
+      <tr><td><b>Giant</b></td><td>hält 8 km Abstand, richtet die Spinal-Railgun aus, startet alle 1,1 s Hangarschiffe.</td></tr>
+      <tr><td><b>Jäger</b></td><td>fliegen <b>Angriffsschleifen in alle Richtungen</b>: Anflug auf die vorausberechnete Position, Durchflug unter 380 m, Abflug 1,3 km in eine zufällige Raumrichtung, Wende, neuer Anflug. Ohne Ziel kreisen sie um ihr Mutterschiff.</td></tr>
+    </tbody></table>
+    <p class="mt"><b>Zielwahl:</b> das nächste Ziel, gewichtet nach Rolle – Jäger bevorzugen kleine Ziele, Großschiffe meiden Jäger als Hauptziel. Alle 3–4,5 s wird neu bewertet. <b>Gefechtsdistanz</b> = 70 % der größten Haupt- oder Turmreichweite (höchstens 7 km).</p>`},
+  {id:'waffen', title:'Waffengruppen', html:`
+    <table><thead><tr><th>Gruppe</th><th class="r">Reichweite</th><th>Feuerwinkel</th><th class="r">Stöße/Runde</th><th class="r">Nachführung</th><th>Besonderheit</th></tr></thead><tbody>
+      <tr><td>Automatikgeschütze</td><td class="r">3 km</td><td>rundum</td><td class="r">10</td><td class="r">0,8</td><td>Nahverteidigung: bevorzugt Ziele bis 100 m (Jäger, Korvetten)</td></tr>
+      <tr><td>Frontale Geschütze (Jäger)</td><td class="r">1,6 km</td><td>±22° vorn</td><td class="r">6</td><td class="r">0,9</td><td></td></tr>
+      <tr><td>Dachkanone (Jäger)</td><td class="r">2,2 km</td><td>rundum</td><td class="r">3</td><td class="r">0,75</td><td></td></tr>
+      <tr><td>Frontkanone / Spinal-Railguns</td><td class="r">9 km</td><td>±14° vorn</td><td class="r">je Rohr 1</td><td class="r">0</td><td>Durchschlag-Lanze möglich</td></tr>
+      <tr><td>Spinal-Railgun (Giant)</td><td class="r">16 km</td><td>±10° vorn</td><td class="r">1</td><td class="r">0</td><td>Durchschlag-Lanze möglich</td></tr>
+      <tr><td>Bugkanone (Korvette)</td><td class="r">5 km</td><td>±18° vorn</td><td class="r">je Rohr 1</td><td class="r">0,1</td><td></td></tr>
+      <tr><td>Turm-/Batteriegeschütze</td><td class="r">6,5 km</td><td>rundum</td><td class="r">bis 12</td><td class="r">0,4</td><td>Abwehrtürme der Träger: 4 km</td></tr>
+      <tr><td>Laserbänke</td><td class="r">4,5 km</td><td>rundum</td><td class="r">5</td><td class="r">–</td><td>Strahl ohne Flugzeit, trifft zu 95 %</td></tr>
+      <tr><td>Torpedos / Raketen</td><td class="r">12 km</td><td>rundum</td><td class="r">bis 8</td><td class="r">–</td><td>zielsuchend, 250 → 900 m/s, ignorieren Magnetschilde</td></tr>
+    </tbody></table>
+    <p class="small muted mt">Kinetische Geschosse fliegen sichtbar mit ihrer echten Mündungsgeschwindigkeit und treffen erst bei Ankunft (Vorhalt auf die Zielbewegung). Fehlschüsse fliegen am Ziel vorbei weiter.</p>`},
+  {id:'treffer', title:'Trefferchance', html:`
+    <pre><code>Treffer = L / (L + 100) × (1 − 0,045 × Wendigkeit × (1 − Nachführung)) × (1 − 0,45 × Entfernung / Reichweite)
+          begrenzt auf 4 … 97 %        (L = Länge des Ziels in m)</code></pre>
+    <ul class="clean">
+      <li>Laser treffen zu 95 %, Torpedos treffen immer – können aber abgefangen werden.</li>
+      <li>Kommando-Netz in der Nähe: ×1,10 · nach einem Mikrosprung 8 s lang: ×0,8 · Konvergenz-Fokus: ×1,15.</li>
+    </ul>
+    <p>Beispiele auf halber Reichweite: Automatikgeschütz gegen Jäger (35 m, Wendigkeit 10): <b>${pct(simHit(35,10,.8,.5))}</b>,
+    Frontkanone gegen Jäger: <b>${pct(simHit(35,10,0,.5))}</b>, Frontkanone gegen Kreuzer (300 m, 4): <b>${pct(simHit(300,4,0,.5))}</b>,
+    Turm gegen Giant: <b>${pct(simHit(2000,1,.4,.5))}</b>.</p>`},
+  {id:'schaden', title:'Schaden & Struktur', html:`
+    <pre><code>Schadenspunkte je Schuss  SP = (Energie in MJ) ^ ${SIM.dmgExp}
+  kinetisch  Energie = ½ · m · v²   (Stahlzylinder, Länge = 2 × Kaliber)
+  Laser      Energie = Leistung × ${SIM.laserPuls} s
+  Torpedo    Energie = Sprengkopf in MJ
+Struktur  = Titan (m) × Länge (m) × ${SIM.struktur} SP
+Schaden   = SP × (1 − 18 % × Magnetstufe)   bzw. × (1 − 18 % × Reflexstufe) bei Lasern</code></pre>
+    <p>Beispiele: 50-cm-Frontkanone mit 2,5 km/s → <b>${nf(simSP(shotE({cal:50,v:2.5})),1)} SP</b> ·
+    8-cm-Automatikgeschütz mit 0,8 km/s → <b>${nf(simSP(shotE({cal:8,v:.8})),1)} SP</b> ·
+    Laserbank 100 kW → <b>${nf(simSP(100e3*SIM.laserPuls),1)} SP</b> · Torpedo 150 MJ → <b>${nf(simSP(150e6),1)} SP</b>.</p>
+    <p class="small muted">Die Potenz 0,6 staucht die riesigen Energieunterschiede: Eine Spinal-Railgun bleibt verheerend, aber Automatikgeschütze sind nicht wertlos.</p>`},
+  {id:'faehigkeiten', title:'Fähigkeiten im Simulator', html:`
+    <table><thead><tr><th>Fähigkeit</th><th>Auslöser</th><th>Wirkung</th><th class="r">Abklingzeit</th></tr></thead><tbody>
+      <tr><td>Durchschlag-Lanze</td><td>Hauptkanone feuert auf ein Ziel ab 100 m</td><td>+50 % Schaden, ignoriert 2 Magnetstufen</td><td class="r">30 s</td></tr>
+      <tr><td>Enterkommando</td><td>Gegner unter 25 % Struktur in 900 m (kein Giant)</td><td>40 % Chance (gegen Jäger/Korvetten 60 %): Schiff wechselt die Seite</td><td class="r">50 s</td></tr>
+      <tr><td>EMP-Ionenschlag</td><td>Ziel näher als 3,2 km</td><td>Kegel nach vorn (Giant: rundum); getroffene Schiffe 6 s gelähmt – keine Bewegung, keine Laser. EMP-Schutz würfelt dagegen</td><td class="r">30 s</td></tr>
+      <tr><td>Geleitschirm</td><td>Torpedo trifft Verbündeten in 2,6 km</td><td>fängt 35 % + 5 % je Stufe über der Freischaltung ab (max. 75 %)</td><td class="r">–</td></tr>
+      <tr><td>Kommando-Netz</td><td>Verbündete in 4,5 km</td><td>+10 % Treffer; deckt Getarnte in 3,5 km auf</td><td class="r">–</td></tr>
+      <tr><td>Gravitationsanker</td><td>Ziel in 6,5 km, nicht größer (Giant: jedes), kein Jäger</td><td>8 s festgehalten: keine Bewegung, kein Sprung (violetter Strahl)</td><td class="r">40 s</td></tr>
+      <tr><td>Feldwerft</td><td>jede Runde</td><td>repariert Verbündete in 3,5 km um 5 %; ersetzt verlorene Jäger (ab Stufe 4 zwei je Runde)</td><td class="r">–</td></tr>
+      <tr><td>Mikrosprung</td><td>Ziel weiter als 8 km</td><td>Faltsprung bis 6 km näher heran; danach 8 s −20 % Treffer</td><td class="r">50 s</td></tr>
+      <tr><td>Phasenschleier</td><td>6 s ohne zu feuern</td><td>unsichtbar; erster Schuss +50 %; nach dem Schuss 12 s sichtbar</td><td class="r">12 s</td></tr>
+      <tr><td>Schwarm-Protokoll</td><td>weitere eigene Jäger in 1,5 km</td><td>+5 % Schaden je Jäger, max. +30 %</td><td class="r">–</td></tr>
+    </tbody></table>`},
+  {id:'signaturen', title:'Kultur-Signaturen im Simulator', html:`
+    <table><tbody>
+    ${CULTURES.map(k=>`<tr><td style="color:${k.color}"><b>${k.name}</b></td><td><b>${k.signature.name}</b> – ${SIM_SIG[k.id]}</td></tr>`).join('')}
+    </tbody></table>`},
+  {id:'sicht', title:'Tarnung & Sicht', html:`
+    <p>Getarnte Schiffe sind für die Gegenseite unsichtbar und können nicht anvisiert werden, solange kein gegnerisches Schiff näher als 1,3 km ist
+    und kein Kommando-Netz sie in 3,5 km aufdeckt. Eigene getarnte Schiffe erscheinen halbdurchsichtig flimmernd. In der Sandbox sieht man alles.</p>`},
+]};};
+
+const SIM_SIG = {
+  terra:'einmal je Schiff überlebt es einen tödlichen Treffer mit 1 % Struktur.',
+  vael:'jeder Lasertreffer springt auf ein zweites Ziel in 1,5 km über (50 % Schaden).',
+  krag:'bei Rumpfkontakt rammt das Schiff: 10 % der eigenen Struktur als Schaden, 3 % Rückstoß für sich selbst, alle 20 s.',
+  ixari:'jedes Schiff heilt 3 % seiner Struktur je Runde; Träger haben doppelt so viele Jäger.',
+  konv:'+15 % Treffer, wenn mindestens zwei eigene Schiffe dasselbe Ziel beschießen.',
+  aurel:'Feldwerften reparieren Aurel-Schiffe doppelt so schnell (10 % je Runde).',
+};
+function simHit(L, agil, track, rel){ return clamp(L/(L+100)*(1-0.045*agil*(1-track))*(1-0.45*rel), 0.04, 0.97); }
+
+function renderWiki(tab){
+  const p = WIKI[tab]();
+  document.getElementById('tab-'+tab).innerHTML = wikiPage(tab, p.kicker, p.title, p.intro, p.sections);
+  if(S.anchor){ const el=document.getElementById('w-'+S.anchor); S.anchor=null; if(el) setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),30); }
+}
+const WIKI_TABS = ['simulator','feldschlacht','sandbox','werft','steuerung','mechanik'];
+
+/* =====================================================================
+   SUCHE ueber alle Seiten
+   ===================================================================== */
+const strip = h => String(h).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+function searchIndex(){
+  const out=[];
+  WIKI_TABS.forEach(tab=>{ const p=WIKI[tab]();
+    out.push({tab, anchor:null, title:p.title, text:strip(p.intro)});
+    p.sections.forEach(s=>out.push({tab, anchor:s.id, title:p.title+' › '+s.title, text:strip(s.html)})); });
+  TYPES.forEach(t=>out.push({tab:'ships', type:t.id, title:'Schiffstyp › '+t.name, text:t.short+' '+t.role+' '+CULTURES.map(c=>c.classes[t.id]).join(' ')}));
+  SPECIALS.forEach(sp=>out.push({tab:'specials', title:'Fähigkeit › '+sp.name, text:strip(sp.effect||'')}));
+  CULTURES.forEach(c=>out.push({tab:'cultures', cult:c.id, title:'Kultur › '+c.name, text:c.race+' '+c.signature.name+' '+strip(c.lore)}));
+  return out;
+}
+function runSearch(q){
+  const box=document.getElementById('sres'); q=q.trim().toLowerCase();
+  if(q.length<2){ box.style.display='none'; return; }
+  const words=q.split(/\s+/);
+  const hits=searchIndex().map(e=>{ const hay=(e.title+' '+e.text).toLowerCase(); let sc=0;
+      for(const w of words){ if(!hay.includes(w)) return null; sc+= e.title.toLowerCase().includes(w)?3:1; }
+      return {e,sc}; }).filter(Boolean).sort((a,b)=>b.sc-a.sc).slice(0,12);
+  box.innerHTML = hits.length ? hits.map((h,i)=>{ const t=h.e.text, k=t.toLowerCase().indexOf(words[0]);
+      const snip=k<0?t.slice(0,90):(k>40?'…':'')+t.slice(Math.max(0,k-40),k+70)+'…';
+      return `<button data-sres="${i}"><b>${esc(h.e.title)}</b><span>${esc(snip)}</span></button>`; }).join('')
+    : '<div class="none">Nichts gefunden.</div>';
+  box._hits=hits.map(h=>h.e); box.style.display='block';
+}
+
+/* =====================================================================
    EXPORT
    ===================================================================== */
 function unitJSON(s){
@@ -1152,7 +1516,7 @@ function toast(t){ const el=document.getElementById('toast'); el.textContent=t; 
 /* =====================================================================
    STEUERUNG
    ===================================================================== */
-const RENDER={overview:renderOverview, ships:renderShips, matrix:renderMatrix, specials:renderSpecials, cultures:renderCultures, compare:renderCompare, rules:renderRules};
+const RENDER={...Object.fromEntries(WIKI_TABS.map(t=>[t,()=>renderWiki(t)])), overview:renderOverview, ships:renderShips, matrix:renderMatrix, specials:renderSpecials, cultures:renderCultures, compare:renderCompare, rules:renderRules};
 function render(){
   document.documentElement.style.setProperty('--accent', cult().color);
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
@@ -1161,13 +1525,33 @@ function render(){
   document.getElementById('cultSel').value=S.cult;
   save();
 }
-function go(tab){ S.tab=tab; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+function go(tab, anchor){
+  const h='#'+tab+(anchor?'/'+anchor:'');
+  try{ if(location.hash!==h) history.pushState(null,'',h); }catch(e){}     // z. B. in eingebetteten Vorschauen nicht erlaubt
+  S.tab=tab; S.anchor=anchor||null; render();
+  if(!anchor) window.scrollTo({top:0,behavior:'smooth'});
+}
+function fromHash(){
+  const [t,a]=decodeURIComponent(location.hash.slice(1)).split('/');
+  if(!RENDER[t]) return false;
+  S.tab=t; S.anchor=a||null; render(); if(!a) window.scrollTo({top:0});
+  return true;
+}
+window.addEventListener('hashchange', fromHash);
 
 document.getElementById('cultSel').innerHTML=CULTURES.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
 document.getElementById('cultSel').addEventListener('change',e=>{ S.cult=e.target.value; render(); });
 document.getElementById('nav').addEventListener('click',e=>{ const b=e.target.closest('button[data-tab]'); if(b) go(b.dataset.tab); });
 
 document.addEventListener('click',e=>{
+  const sr=e.target.closest('[data-sres]');
+  if(sr){ const h=document.getElementById('sres')._hits[+sr.dataset.sres]; document.getElementById('sres').style.display='none';
+    document.getElementById('sq').value=''; if(h.type) S.type=h.type; if(h.cult) S.cult=h.cult; go(h.tab, h.anchor); return; }
+  if(!e.target.closest('.search')) document.getElementById('sres').style.display='none';
+  const an=e.target.closest('[data-anchor]');
+  if(an){ e.preventDefault(); go(S.tab, an.dataset.anchor); return; }
+  const gt=e.target.closest('[data-goto-tab]');
+  if(gt){ go(gt.dataset.gotoTab); return; }
   const el=e.target.closest('[data-goto],[data-type],[data-lv],[data-size],[data-open],[data-cult],[data-copy],[data-cmp],[data-dl]');
   if(!el) return;
   const d=el.dataset;
@@ -1209,7 +1593,14 @@ document.addEventListener('mousemove',e=>{ if(tip.style.display!=='block') retur
   tip.style.left=x+'px'; tip.style.top=y+'px'; });
 document.addEventListener('mouseleave',hideTip);
 
-render();
+document.getElementById('sq').addEventListener('input',e=>runSearch(e.target.value));
+document.getElementById('sq').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){ const b=document.querySelector('#sres button'); if(b) b.click(); }
+  if(e.key==='Escape'){ e.target.value=''; runSearch(''); }
+});
+if(!RENDER[S.tab]) S.tab='simulator';
+S.anchor=null;
+if(!fromHash()) render();
 </script>
 </body>
 </html>
