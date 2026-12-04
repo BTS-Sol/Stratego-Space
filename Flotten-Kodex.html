@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StrategoSpace · Flotten-Kodex</title>
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#0b0f18; --panel:#141a26; --panel2:#1a2232; --line:#263149; --grid:#222b3d; --axis:#3a465e;
+  --text:#e8ecf4; --muted:#9aa6bd; --faint:#6b7790;
+  --accent:#338ced;
+  --s-laser:#338ced; --s-kin:#e76624; --s-emp:#00a888; --s-spreng:#d28e05;
+  --s-a:#00a888; --s-b:#9887ef;
+  --good:#0aac23; --warn:#fbb315;
+  --r:10px;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(1px 1px at 12% 18%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 72% 8%,#fff5 50%,transparent 51%),
+  radial-gradient(1px 1px at 35% 64%,#fff4 50%,transparent 51%),radial-gradient(1px 1px at 88% 52%,#fff5 50%,transparent 51%),
+  radial-gradient(1px 1px at 52% 88%,#fff3 50%,transparent 51%),radial-gradient(1.5px 1.5px at 22% 82%,#fff4 50%,transparent 51%),
+  radial-gradient(1px 1px at 93% 92%,#fff4 50%,transparent 51%),radial-gradient(1px 1px at 6% 46%,#fff3 50%,transparent 51%),
+  radial-gradient(900px 500px at 80% -10%,#1b2a4a55,transparent),radial-gradient(700px 400px at -10% 110%,#2a1b4a44,transparent);}
+a{color:var(--accent)}
+h1,h2,h3,h4{margin:0;line-height:1.2}
+h2{font-size:22px;margin-bottom:6px}
+h3{font-size:17px}
+h4{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-bottom:8px}
+p{margin:0 0 10px}
+.muted{color:var(--muted)} .faint{color:var(--faint)} .small{font-size:13px} .tiny{font-size:12px}
+.num{font-variant-numeric:tabular-nums}
+
+/* Header */
+header{position:sticky;top:0;z-index:20;background:#0b0f18ee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hrow{max-width:1280px;margin:0 auto;padding:12px 20px 0;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.brand .logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--accent),#0e3d7e);display:grid;place-items:center}
+.brand h1{font-size:19px;letter-spacing:.02em}
+.brand .sub{font-size:12px;color:var(--muted)}
+.cult-pick{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+select,input[type=number]{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:14px}
+select:focus,input:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+nav{max-width:1280px;margin:0 auto;padding:8px 20px 0;display:flex;gap:2px;overflow-x:auto}
+nav button{background:none;border:0;color:var(--muted);font:inherit;font-size:14px;padding:9px 14px;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+nav button:hover{color:var(--text)}
+nav button.on{color:var(--text);border-bottom-color:var(--accent)}
+
+main{max-width:1280px;margin:0 auto;padding:22px 20px 80px}
+section.tab{display:none} section.tab.on{display:block}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))} .g3{grid-template-columns:repeat(3,minmax(0,1fr))} .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:980px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:680px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.mt{margin-top:16px} .mt2{margin-top:28px}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--text);white-space:nowrap}
+.chip.off{opacity:.45}
+.chip b{font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.tag{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+
+/* Overview */
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:stretch}
+@media (max-width:880px){.hero{grid-template-columns:1fr}}
+.hero p{color:#cdd5e4}
+.eras{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media (max-width:880px){.eras{grid-template-columns:1fr}}
+.era{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;position:relative;overflow:hidden}
+.era .n{font-size:30px;font-weight:700;color:var(--accent);opacity:.9;line-height:1}
+.era h3{font-size:15px;margin:6px 0}
+.era p{font-size:13px;color:var(--muted);margin:0}
+.typecard{cursor:pointer;transition:border-color .15s, transform .15s}
+.typecard:hover{border-color:var(--accent);transform:translateY(-2px)}
+.typecard .sil{height:56px;margin:4px 0 10px}
+.kv{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.kv b{color:var(--text);font-weight:600}
+.toggle{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.toggle button{background:var(--panel2);border:0;color:var(--muted);padding:5px 11px;font:inherit;font-size:12px;cursor:pointer}
+.toggle button.on{background:var(--accent);color:#fff}
+
+/* Ship view */
+.shiplayout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px}
+@media (max-width:880px){.shiplayout{grid-template-columns:1fr}}
+.typelist{display:flex;flex-direction:column;gap:6px;position:sticky;top:120px;align-self:start}
+@media (max-width:880px){.typelist{position:static;flex-direction:row;flex-wrap:wrap}}
+.typelist button{display:flex;align-items:center;gap:10px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:9px;color:var(--text);padding:8px 10px;cursor:pointer;font:inherit;font-size:14px}
+.typelist button .no{color:var(--faint);font-size:12px;width:14px}
+.typelist button small{display:block;color:var(--muted);font-size:11px}
+.typelist button.on{border-color:var(--accent);background:var(--panel2)}
+.shiphead{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:center}
+@media (max-width:880px){.shiphead{grid-template-columns:1fr}}
+.shiphead .cls{color:var(--accent);font-size:13px;font-weight:600}
+.lvbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.lvbar button{background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--text);padding:8px 6px;cursor:pointer;font:inherit;text-align:center}
+.lvbar button b{display:block;font-size:16px}
+.lvbar button span{font-size:11px;color:var(--muted)}
+.lvbar button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--panel2))}
+.meter{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:13px;margin:7px 0}
+.meter .track{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden;position:relative}
+.meter .fill{height:100%;border-radius:99px}
+.meter .val{text-align:right;font-variant-numeric:tabular-nums}
+.pips{display:flex;gap:3px}
+.pips i{width:16px;height:8px;border-radius:3px;background:var(--panel2);border:1px solid var(--line)}
+.pips i.on{border-color:transparent}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.statbig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:680px){.statbig{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+.stat .l{font-size:12px;color:var(--muted)}
+.stat .v{font-size:20px;font-weight:650}
+.stat .d{font-size:11px;color:var(--faint)}
+.note{border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent);padding:10px 14px;border-radius:0 8px 8px 0;font-size:14px}
+ul.clean{margin:0;padding-left:18px} ul.clean li{margin:3px 0}
+.spec-mini{display:flex;flex-wrap:wrap;gap:6px}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:980px){.charts{grid-template-columns:1fr}}
+.chart h4{margin-bottom:2px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:2px 0 4px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.hit{fill:transparent;cursor:crosshair} .hit:hover{fill:rgba(255,255,255,.06)}
+
+/* Matrix */
+.matrix td,.matrix th{border:0;padding:3px}
+.mcell{border-radius:8px;padding:8px 10px;cursor:pointer;min-height:62px;border:2px solid transparent}
+.mcell:hover{border-color:#fff}
+.mcell .mv{font-weight:650;font-size:15px}
+.mcell .ms{font-size:11px;opacity:.85}
+.ramp{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.ramp i{width:28px;height:10px;display:inline-block}
+
+/* Specials */
+.spec{display:flex;flex-direction:column;gap:8px}
+.spec .ico{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);flex:none}
+.spec .top{display:flex;gap:12px;align-items:center}
+.spec .eff{font-size:14px}
+.spec .lore{font-size:13px;color:var(--muted);font-style:italic}
+.avail td.c{text-align:center}
+.lvdot{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:12px;font-weight:700;background:var(--accent);color:#fff}
+
+/* Cultures */
+.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:980px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.cgrid{grid-template-columns:1fr}}
+.ccard{cursor:pointer;border-top:4px solid var(--c)}
+.ccard.on{outline:2px solid var(--c)}
+.ccard h3{display:flex;justify-content:space-between;gap:8px}
+.mods{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.mod{font-size:11.5px;padding:2px 7px;border-radius:6px;background:var(--panel2);border:1px solid var(--line)}
+.mod.up::before{content:"▲ ";color:var(--good)}
+.mod.dn::before{content:"▼ ";color:#eb6263}
+
+/* Compare */
+.cmpsel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:880px){.duel{grid-template-columns:1fr}}
+.stack{display:flex;height:16px;border-radius:5px;overflow:hidden;gap:2px;background:var(--panel)}
+.stack div{height:100%}
+.bigsalvo{font-size:30px;font-weight:700}
+.diffup{color:#53c556} .diffdn{color:#eb6263}
+label.inline{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);cursor:pointer}
+
+/* rules */
+pre{background:#0a0d15;border:1px solid var(--line);border-radius:9px;padding:12px;overflow:auto;font-size:12.5px;line-height:1.45;color:#cfe3ff}
+code{font-family:ui-monospace,Consolas,monospace}
+
+#tip{position:fixed;z-index:100;pointer-events:none;background:#0a0d15f2;border:1px solid var(--axis);border-radius:8px;padding:8px 10px;font-size:12.5px;max-width:300px;box-shadow:0 8px 24px #0008;display:none}
+#tip b{font-weight:650}
+#tip .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--good);color:#fff;padding:8px 16px;border-radius:8px;font-size:14px;display:none;z-index:120}
+footer{color:var(--faint);font-size:12px;text-align:center;padding:30px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="brand">
+      <div class="logo"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M18 10 L4 3 L7 9 L2 9 L2 11 L7 11 L4 17 Z" fill="#fff"/></svg></div>
+      <div><h1>StrategoSpace · Flotten-Kodex</h1><div class="sub">7 Schiffstypen · 5 Zeitstufen · 10 Spezialfähigkeiten · 6 Kulturen</div></div>
+    </div>
+    <div class="cult-pick">Kultur-Filter
+      <select id="cultSel" aria-label="Kultur auswählen"></select>
+    </div>
+  </div>
+  <nav id="nav">
+    <button data-tab="overview">Übersicht</button>
+    <button data-tab="ships">Schiffstypen</button>
+    <button data-tab="matrix">Zeitstufen-Matrix</button>
+    <button data-tab="specials">Spezialfähigkeiten</button>
+    <button data-tab="cultures">Kulturen &amp; Rassen</button>
+    <button data-tab="compare">Vergleich &amp; Gefecht</button>
+    <button data-tab="rules">Regeln &amp; Export</button>
+  </nav>
+</header>
+
+<main>
+  <section class="tab" id="tab-overview"></section>
+  <section class="tab" id="tab-ships"></section>
+  <section class="tab" id="tab-matrix"></section>
+  <section class="tab" id="tab-specials"></section>
+  <section class="tab" id="tab-cultures"></section>
+  <section class="tab" id="tab-compare"></section>
+  <section class="tab" id="tab-rules"></section>
+</main>
+<footer>StrategoSpace Flotten-Kodex · Basisdaten v1 · alle Werte sind Designvorschläge und über „Regeln &amp; Export“ als JSON verfügbar</footer>
+<div id="tip"></div>
+<div id="toast"></div>
+
+<script>
+/* =====================================================================
+   DATEN
+   ===================================================================== */
+const ERAS = [
+  {lv:1, name:'Pionier-Ära', text:'Die ersten bewaffneten Raumschiffe entstehen aus umgebauten Frachtern und Bergbauschiffen. Titan ist billig, Schildtechnik experimentell, Laser sind schwach. Kinetische Waffen dominieren das Gefecht.'},
+  {lv:2, name:'Expansions-Ära', text:'Kolonien und Handelsrouten müssen geschützt werden. Torpedos und Magnetschilde verbreiten sich, erste Trägerdoktrinen und Feldwerften entstehen.'},
+  {lv:3, name:'Konflikt-Ära', text:'Die großen Kriege. Tarnfelder, EMP-Waffen und Faltantriebe tauchen auf; Kaliber und Mündungsgeschwindigkeit steigen sprunghaft.'},
+  {lv:4, name:'Hegemonie-Ära', text:'Wenige Großmächte beherrschen den Raum. Railguns ersetzen klassische Kanonen, Schilde erreichen 54–72 % Ablenkung.'},
+  {lv:5, name:'Aszendenz-Ära', text:'Die Spitze der Technik. Schilde lenken bis zu 90 % ab, Giants sind EMP-immun – Gefechte werden durch Spezialfähigkeiten und Panzerbrecher entschieden.'},
+];
+
+const DMG = {
+  kin:    {name:'Kinetisch',  color:'var(--s-kin)',    hex:'#e76624', res:'Magnetschild'},
+  laser:  {name:'Laser',      color:'var(--s-laser)',  hex:'#338ced', res:'Reflektivlaser-Abwehr'},
+  spreng: {name:'Sprengkopf', color:'var(--s-spreng)', hex:'#d28e05', res:'Abfanggitter / Titan'},
+  emp:    {name:'EMP',        color:'var(--s-emp)',    hex:'#00a888', res:'EMP-Schutz'},
+};
+
+const K=(n,name,v,cal)=>({n,name,t:'kin',v,cal});
+const L=(n,kw)=>({n,name:'Laserbänke',t:'laser',kw});
+const T=(n,name,mj)=>({n,name,t:'spreng',mj});
+const AG='Automatikgeschütze';
+
+const TYPES = [
+ { id:1, key:'zerstoerer', name:'Zerstörer', len:275, crew:180, agil:6,
+   role:'Allzweck-Kampfschiff · Jagd & Patrouille',
+   short:'Kleinstes Kriegsschiff, das allein operieren kann. Gebaut um eine gewaltige Frontkanone.',
+   text:'Der Zerstörer ist das Arbeitspferd jeder Flotte – größer und stärker bewaffnet als eine Fregatte und das kleinste Kriegsschiff, das wirklich auf sich allein gestellt operieren kann. Sein Rumpf ist um eine einzige, durch das ganze Schiff laufende Frontkanone gebaut: Wer vor seinem Bug steht, hat ein Problem. Ein dichter Gürtel aus Automatikgeschützen hält Jäger auf Abstand, Laserbänke übernehmen Nahbereich und Raketenabwehr. Zerstörer patrouillieren Handelsrouten, jagen Piraten, eskortieren Konvois und bilden in der Schlacht die Speerspitze, die Lücken in feindliche Linien schlägt.',
+   pros:['Frontkanone mit enormer Durchschlagskraft (Durchschlag-Lanze)','Operiert ohne Begleitschutz','Gutes Verhältnis aus Tempo, Panzer und Feuerkraft'],
+   cons:['Hauptwaffe feuert nur in Flugrichtung','Weniger ausdauernd als Kreuzer','Anfällig für Jägerschwärme im Heck'],
+   tactic:'Frontal anfliegen, Lanze auf das größte Ziel, danach mit den Automatikgeschützen flankieren. Im Rudel aus 3–4 Schiffen tödlich.',
+   levels:[
+    {titan:7, refl:2, mag:1, emp:1, w:[K(30,AG,0.8,8),K(1,'Frontkanone',2.5,50),L(10,100)], note:'Das Grundmodell laut Vorgabe: solide Titanschilde, erste Magnetschilde, eine 50-cm-Frontkanone.'},
+    {titan:8, refl:2, mag:2, emp:1, w:[K(34,AG,1.0,8),K(1,'Frontkanone',3.0,50),L(12,150),T(4,'Torpedorohre',150)], note:'Erste Torpedorohre, Magnetschild 2 und schnellere Frontkanone – der Zerstörer wird zum Konvoi-Jäger.'},
+    {titan:9, refl:3, mag:2, emp:2, w:[K(36,AG,1.2,10),K(1,'Frontkanone',3.5,60),L(14,250),T(6,'Torpedorohre',200)], note:'Kaliber-Sprung auf 60 cm, doppelte EMP-Härtung und eingebauter EMP-Ionenschlag.'},
+    {titan:10, refl:3, mag:3, emp:2, w:[K(40,AG,1.5,10),K(1,'Frontkanone (Railgun)',5.0,60),L(16,400),T(6,'Torpedorohre',300)], note:'Die Frontkanone wird zur echten Railgun (5 km/s). Magnetschild 3 macht ihn gegen Geschützfeuer zäh.'},
+    {titan:12, refl:4, mag:3, emp:3, w:[K(40,AG,1.8,12),K(2,'Spinal-Railguns',6.0,70),L(20,600),T(8,'Torpedorohre',400)], note:'Zwei parallele Spinal-Railguns und Faltantrieb: ein Zerstörer, der aus dem Nichts auftaucht und Kreuzer zerlegt.'},
+   ]},
+ { id:2, key:'fregatte', name:'Fregatte', len:210, crew:120, agil:7,
+   role:'Mehrzweck · Geleitschutz',
+   short:'Vielseitiges Begleitschiff mit Rundum-Feuer. Hält andere am Leben.',
+   text:'Fregatten sind die Schäferhunde der Flotte. Sie sind kleiner und leichter bewaffnet als Zerstörer, dafür mit einem dichten Netz aus Automatikgeschützen und schwenkbaren Türmen ausgestattet, das in alle Richtungen gleichzeitig feuern kann. Ihre eigentliche Stärke liegt nicht im eigenen Angriff, sondern darin, andere zu schützen: Ihr Abfanggitter holt Torpedos und Jäger aus dem All, bevor sie Träger oder Kreuzer erreichen. Eine Flotte ohne Fregatten ist eine Flotte voller Löcher.',
+   pros:['Rundum-Feuer, ideal gegen Jäger und Torpedos','Geleitschirm schützt benachbarte Schiffe','Günstig, schnell und in Serie baubar'],
+   cons:['Keine schwere Hauptwaffe – schwach gegen dicke Panzerung','Geringe EMP-Härtung in frühen Stufen','Allein schnell überfordert'],
+   tactic:'Immer neben dem wertvollsten Schiff positionieren. Zwei Fregatten pro Träger sind Standard-Doktrin.',
+   levels:[
+    {titan:5, refl:2, mag:1, emp:0, w:[K(36,AG,0.8,6),K(2,'Turmgeschütze',1.5,20),L(6,100)], note:'Reine Flak-Plattform: viele kleine Rohre, zwei Türme, keine EMP-Härtung.'},
+    {titan:6, refl:2, mag:1, emp:1, w:[K(40,AG,1.0,6),K(2,'Turmgeschütze',1.8,25),L(8,150)], note:'EMP-Schutz 1 und größere Türme – jetzt auch gegen Korvetten brauchbar.'},
+    {titan:7, refl:3, mag:2, emp:1, w:[K(48,AG,1.2,8),K(3,'Turmgeschütze',2.0,25),L(10,250)], note:'Dritter Turm und Magnetschild 2; das Abfanggitter erreicht 45 %.'},
+    {titan:8, refl:3, mag:2, emp:2, w:[K(52,AG,1.5,8),K(3,'Turmgeschütze',2.5,30),L(12,400)], note:'Schnellere Türme (2,5 km/s) – die Fregatte kann erstmals Zerstörer ernsthaft beschädigen.'},
+    {titan:9, refl:4, mag:3, emp:3, w:[K(60,AG,1.8,10),K(4,'Turmgeschütze',3.0,30),L(14,600)], note:'Begleitsprung: springt gemeinsam mit dem geschützten Schiff. Vier Türme, 60 Rohre.'},
+   ]},
+ { id:3, key:'kreuzer', name:'Kreuzer', len:300, crew:350, agil:4,
+   role:'Linienschiff · Kommando- & Führungsschiff',
+   short:'Großes Kampfschiff mit umfangreicher Verteidigung und Flottenbrücke.',
+   text:'Kreuzer sind das Rückgrat jeder Schlachtlinie. Nur wenig länger als ein Zerstörer, aber deutlich breiter und massiver gebaut, tragen sie dickere Titanschilde, mehr Schildgeneratoren und schwere Drehtürme mit Rundumfeuer. Im Inneren sitzt die Flottenbrücke: Sensoren, Kommunikations-Relais und Gefechtsrechner, die eine ganze Kampfgruppe koordinieren. Wo ein Kreuzer steht, ist das Zentrum des Gefechts – und das wissen auch die Gegner.',
+   pros:['Stärkste Verteidigung unterhalb der Träger','Kommando-Netz verstärkt die ganze Gruppe','Raketensilos für den Fernkampf'],
+   cons:['Träge und schwer zu wenden','Teuer – ein Verlust schmerzt','Primärziel jeder feindlichen Lanze'],
+   tactic:'Im Zentrum der Formation halten, Gravitationsanker gegen fliehende oder springende Ziele, Raketensalven auf Distanz.',
+   levels:[
+    {titan:10, refl:2, mag:2, emp:1, w:[K(40,AG,0.8,8),K(4,'Schwere Türme',2.0,40),L(16,100),T(8,'Raketensilos',80)], note:'Schon ab Werk Kommandoschiff: vier schwere Türme, Raketensilos und Magnetschild 2.'},
+    {titan:12, refl:3, mag:2, emp:2, w:[K(44,AG,1.0,10),K(4,'Schwere Türme',2.5,45),L(18,200),T(10,'Raketensilos',120)], note:'Gravitationsanker wird nachgerüstet – nichts entkommt mehr der Linie.'},
+    {titan:14, refl:3, mag:3, emp:2, w:[K(48,AG,1.2,10),K(6,'Schwere Türme',3.0,45),L(20,300),T(12,'Raketensilos',160)], note:'Sechs Türme und Geleitschirm – der Kreuzer schützt jetzt selbst andere Schiffe.'},
+    {titan:16, refl:4, mag:3, emp:3, w:[K(52,AG,1.5,12),K(6,'Schwere Türme',3.5,50),L(24,500),T(12,'Raketensilos',250)], note:'Reflektiv 4 macht ihn nahezu immun gegen leichte Laser. Enterkommandos an Bord.'},
+    {titan:18, refl:4, mag:4, emp:4, w:[K(60,AG,1.8,12),K(8,'Schwere Türme',4.0,55),L(28,800),T(16,'Raketensilos',350)], note:'Acht 55-cm-Türme und Faltantrieb – ein Flaggschiff, das Fronten selbst verschiebt.'},
+   ]},
+ { id:4, key:'korvette', name:'Korvette', len:100, crew:25, agil:8,
+   role:'Aufklärer · Raider · Störschiff',
+   short:'Klein, schnell, frech. Nadelstiche hinter feindlichen Linien.',
+   text:'Korvetten sind die kleinsten Kriegsschiffe mit eigenem Sprungtriebwerk und Lebenserhaltung für lange Einsätze – und damit die ideale Plattform für Aufklärung, Patrouille und Störangriffe hinter feindlichen Linien. Eine einzelne Bugkanone, ein Kranz leichter Geschütze und später Torpedos und Tarnfelder machen aus ihr ein Werkzeug für Nadelstiche: auftauchen, ein großes Ziel per EMP lähmen, Torpedos hinterher, verschwinden.',
+   pros:['Sehr schnell und wendig','EMP-Ionenschlag lähmt große Schiffe','Phasenschleier-Tarnfeld ab Stufe 3'],
+   cons:['Dünne Panzerung','Kaum Schilde in frühen Stufen','Verliert jedes offene Duell gegen Fregatten'],
+   tactic:'Aus der Tarnung EMP auf den Kreuzer, Torpedos hinterher, dann abtauchen. Nie stehen bleiben.',
+   levels:[
+    {titan:3, refl:1, mag:0, emp:0, w:[K(8,AG,0.8,6),K(1,'Bugkanone',1.5,20),L(2,50)], note:'Patrouillenboot der Pionierzeit: dünne Schilde, eine Bugkanone, kaum Abwehr.'},
+    {titan:3.5, refl:1, mag:1, emp:0, w:[K(10,AG,1.0,6),K(1,'Bugkanone',1.8,25),L(2,100),T(2,'Torpedorohre',100)], note:'Erster Magnetschild, Torpedorohre und der EMP-Ionenschlag – das Störschiff ist geboren.'},
+    {titan:4, refl:2, mag:1, emp:1, w:[K(12,AG,1.2,8),K(1,'Bugkanone',2.2,25),L(4,150),T(2,'Torpedorohre',150)], note:'Phasenschleier-Tarnfeld: die Korvette wird zum Geist.'},
+    {titan:4.5, refl:2, mag:2, emp:1, w:[K(14,AG,1.5,8),K(1,'Bugkanone',2.5,30),L(4,250),T(4,'Torpedorohre',200)], note:'Enterkommandos und vier Torpedorohre – Korvetten kapern angeschlagene Fregatten.'},
+    {titan:5, refl:3, mag:2, emp:2, w:[K(16,AG,1.8,8),K(2,'Bugkanonen',3.0,30),L(6,400),T(4,'Torpedorohre',300)], note:'Doppelte Bugkanone (3 km/s) und Reflektiv 3: ein vollwertiger Raider.'},
+   ]},
+ { id:5, key:'jaeger', name:'Jäger', len:35, crew:1, agil:10,
+   role:'Abfangjäger · Schwarmangriff',
+   short:'Sehr kleine Aggressivschiffe – allein harmlos, im Schwarm tödlich.',
+   text:'Jäger sind die Wespen des Raums: winzig, extrem wendig und im Schwarm tödlich. Ein einzelner Jäger kann einem Zerstörer kaum etwas anhaben – zwanzig Jäger, die gleichzeitig aus allen Richtungen anfliegen, überlasten jede Abwehr. Sie starten von Trägern und Giants, haben nur begrenzte Reichweite und kehren zum Aufmunitionieren zurück. Die rotierbare Dachkanone ist ihr Markenzeichen: Sie erlaubt Schüsse quer zur Flugrichtung, während der Jäger im Vorbeiflug durch die Lücken der feindlichen Abwehr taucht.',
+   pros:['Extrem schwer zu treffen (Agilität 10)','Schwarm-Protokoll stapelt Schaden','Billig und schnell ersetzbar'],
+   cons:['Minimaler Panzer – ein schwerer Treffer ist tödlich','Kein Magnetschild bis Stufe 5','Braucht Träger oder Giant als Basis'],
+   tactic:'In Formationen ab 6 Maschinen angreifen, Fregatten meiden, Ziele mit niedriger Reflektiv-Abwehr bevorzugen.',
+   levels:[
+    {titan:2, refl:1, mag:0, emp:0, w:[K(2,'Frontale Geschütze',1.0,10),K(1,'Dachkanone (rotierbar)',1.5,13)], note:'Grundmodell laut Vorgabe.'},
+    {titan:3, refl:1, mag:0, emp:0, w:[K(2,'Frontale Geschütze',1.5,13),K(1,'Dachkanone (rotierbar)',1.5,20)], note:'Dickere Titanschilde, schnellere Frontgeschütze, Dachkanone auf 20 cm aufgebohrt. Schwarm-Protokoll wird Standard.'},
+    {titan:3, refl:2, mag:0, emp:0, w:[K(4,'Frontale Geschütze',1.5,13),K(1,'Dachkanone (rotierbar)',2.0,20)], note:'Vier Frontgeschütze und Reflektiv 2 – die Standardmaschine der Konflikt-Ära.'},
+    {titan:3, refl:3, mag:0, emp:1, w:[K(4,'Frontale Geschütze',1.5,13),K(1,'Dachkanone (rotierbar)',2.0,20)], note:'Reflektiv 3 und erster EMP-Schutz gegen Ionenschläge der Korvetten.'},
+    {titan:3, refl:3, mag:1, emp:2, w:[K(4,'Frontale Geschütze',1.5,13),K(1,'Dachkanone (rotierbar)',2.0,20)], note:'Erstmals Magnetschild und EMP-Schutz 2; Elitestaffeln erhalten den Phasenschleier.'},
+   ]},
+ { id:6, key:'traeger', name:'Jäger-Träger', len:800, crew:2400, agil:2,
+   role:'Mobiler Militärflugplatz · Fliegende Festung',
+   short:'Riesiger fliegender Stützpunkt. Seine Waffe sind die Staffeln.',
+   text:'Ein Jäger-Träger ist weniger Schiff als fliegender Stützpunkt. Kilometerlange Startdecks, Werkstätten, Munitionsdepots und Quartiere für Tausende machen ihn zum Herz einer Trägerkampfgruppe. Seine eigene Bewaffnung ist fast rein defensiv – seine eigentliche Waffe sind die Jägerstaffeln, die er in Wellen ausstößt, repariert und wieder startet. Weil er so wertvoll ist, reist er nie allein: Fregatten und Zerstörer bilden einen Ring um ihn.',
+   pros:['Große Jäger-Kapazität','Feldwerft repariert Schiffe und ersetzt Jäger','Sehr dicke Panzerung'],
+   cons:['Langsam','Kaum offensive Eigenbewaffnung','Hangartore sind eine Schwachstelle – Primärziel'],
+   tactic:'Hinter der Linie halten, Jäger in Wellen starten, Fregatten als Ring. Ab Stufe 4 per Faltsprung an die Front und sofort starten.',
+   levels:[
+    {titan:15, refl:2, mag:2, emp:1, w:[K(60,AG,0.8,8),K(4,'Abwehrtürme',1.5,20),L(20,100)], hangar:{j:24,k:0}, note:'Umgebauter Frachtrumpf mit 24 Jägern – mehr Flugdeck als Festung.'},
+    {titan:18, refl:3, mag:2, emp:2, w:[K(70,AG,1.0,8),K(4,'Abwehrtürme',2.0,20),L(24,150)], hangar:{j:36,k:0}, note:'Feldwerft und Geleitschirm; die Trägerkampfgruppe wird zur Doktrin.'},
+    {titan:21, refl:3, mag:3, emp:2, w:[K(80,AG,1.2,10),K(6,'Abwehrtürme',2.0,25),L(28,250)], hangar:{j:48,k:2}, note:'48 Jäger, zwei Korvetten-Docks und Kommando-Netz – der Träger wird Flaggschiff.'},
+    {titan:24, refl:4, mag:3, emp:3, w:[K(90,AG,1.5,10),K(6,'Abwehrtürme',2.5,25),L(32,400)], hangar:{j:64,k:2}, note:'Faltantrieb: Träger springen direkt an die Front und starten 64 Jäger im Sprungausgang.'},
+    {titan:28, refl:4, mag:4, emp:4, w:[K(100,AG,1.8,12),K(8,'Abwehrtürme',3.0,30),L(40,600)], hangar:{j:80,k:4}, note:'Fliegende Festung im Wortsinn: 28 m Titan, Magnetschild 4, 80 Jäger.'},
+   ]},
+ { id:7, key:'giant', name:'Giant', len:2000, crew:40000, agil:1,
+   role:'Stadtschiff · Strategische Superwaffe',
+   short:'Raumschiffe so groß wie Städte – mit Werften, Habitaten und Spinal-Railgun.',
+   text:'Giants sind keine Schiffe mehr, sondern Städte, die fliegen. Zwei Kilometer lang, mit eigenen Werften, Habitaten, Hydrokulturen und einer Bevölkerung von Zehntausenden, sind sie das politische und militärische Zentrum einer Zivilisation. Entlang ihrer Längsachse läuft eine Spinal-Railgun, deren Projektil mehr wiegt als ein Jäger. Ein Giant entscheidet Kriege nicht durch Schlachten, sondern durch seine bloße Anwesenheit – kaum eine Flotte wagt es, ihm offen entgegenzutreten.',
+   pros:['Unübertroffene Panzerung und Schilde','Eigene Jäger- und Korvetten-Hangars plus Feldwerft','Spinal-Railgun vernichtet jedes Ziel'],
+   cons:['Extrem langsam','Riesiges Ziel – fast jeder Schuss trifft','Enorme Bau- und Unterhaltskosten (meist 1 pro Kultur)'],
+   tactic:'Gravitationsanker plus Spinal-Lanze auf feindliche Flaggschiffe; Begleitflotte gegen Jägerschwärme und Enterversuche.',
+   levels:[
+    {titan:35, refl:3, mag:3, emp:2, w:[K(200,AG,1.0,10),K(12,'Schwere Batterien',3.0,60),K(1,'Spinal-Railgun',8,150),L(60,200),T(20,'Torpedobatterien',300)], hangar:{j:40,k:4}, note:'Erste Stadtschiffe: halb Kolonie, halb Festung, 35 m Titan.'},
+    {titan:40, refl:3, mag:4, emp:3, w:[K(240,AG,1.2,10),K(16,'Schwere Batterien',3.5,60),K(1,'Spinal-Railgun',9,150),L(70,300),T(24,'Torpedobatterien',400)], hangar:{j:60,k:6}, note:'Spinal-Lanze und EMP-Ionenschlag werden aktiv nutzbar.'},
+    {titan:45, refl:4, mag:4, emp:3, w:[K(280,AG,1.5,12),K(20,'Schwere Batterien',4.0,70),K(1,'Spinal-Railgun',10,200),L(80,500),T(30,'Torpedobatterien',500)], hangar:{j:80,k:8}, note:'Faltantrieb für zwei Kilometer Stahl – ganze Systeme werden überrascht.'},
+    {titan:52, refl:4, mag:5, emp:4, w:[K(320,AG,1.8,12),K(24,'Schwere Batterien',5.0,70),K(1,'Spinal-Railgun',12,200),L(100,800),T(36,'Torpedobatterien',700)], hangar:{j:100,k:10}, note:'Magnetschild 5: konventionelle Geschütze prallen fast vollständig ab.'},
+    {titan:60, refl:5, mag:5, emp:5, w:[K(400,AG,2.0,15),K(32,'Schwere Batterien',6.0,80),K(1,'Spinal-Railgun',15,250),L(120,1200),T(40,'Torpedobatterien',1000)], hangar:{j:120,k:12}, note:'Aszendenz (Teile laut Vorgabe): Titan 60 m, alle Abwehren Stufe 5, EMP-immun. Eine Superwaffe mit Bürgern.'},
+   ]},
+];
+
+/* Spezialfähigkeiten: holders = {typeId: abStufe} */
+const SPECIALS = [
+ {id:'lanze', name:'Durchschlag-Lanze', kind:'Aktiv', cd:3, dmg:'kin',
+  icon:'M3 12 L17 12 M13 7 L19 12 L13 17 M3 8 L3 16',
+  holders:{1:1, 7:2},
+  effect:'Überladener Schuss der schwersten Kanone (Frontkanone bzw. Spinal-Railgun): +50 % Energie und ignoriert 2 Stufen Magnetschild. In der Folgerunde schweigen alle anderen Waffen (Energieengpass).',
+  counter:'Hohe Titan-Dicke; Ausweichen (Agilität) – die Lanze trifft nur in Flugrichtung.',
+  lore:'„Man hört sie nicht. Man sieht nur, wie das Licht hinter dem Ziel plötzlich durch das Loch scheint.“'},
+ {id:'enter', name:'Enterkommando', kind:'Aktiv', cd:5, dmg:null,
+  icon:'M5 19 L12 5 L19 19 M8 13 L16 13',
+  holders:{1:2, 3:4, 4:4},
+  effect:'Gegen ein benachbartes Schiff mit weniger als 25 % Struktur: Übernahmewurf (Basis 40 %, +10 % je Größenklasse, die das Ziel kleiner ist). Erfolg: Das Schiff wechselt die Seite. Gegen Giants nicht möglich.',
+  counter:'Kommando-Netz (+20 % Abwehr gegen Entern), schnelle Reparatur über 25 %.',
+  lore:'„Ein Schiff, das man erobert, muss man nicht noch einmal bauen.“ – Doktrin der Raumgarde'},
+ {id:'emp', name:'EMP-Ionenschlag', kind:'Aktiv', cd:3, dmg:'emp',
+  icon:'M13 2 L5 13 L11 13 L9 22 L19 9 L13 9 Z',
+  holders:{4:2, 1:3, 7:2},
+  effect:'Kegelförmige Ionenwelle (Reichweite 3). Jedes getroffene Ziel würfelt gegen seinen EMP-Schutz (20 % je Stufe). Misslingt der Resist: 1 Runde keine Bewegung, keine Laser, keine Spezialfähigkeiten.',
+  counter:'EMP-Schutz (Stufe 5 = immun). Biologische Schiffe (Ixari) sind von Natur aus resistenter.',
+  lore:'Ein Kreuzer mit toten Systemen ist nur noch ein sehr teurer Felsbrocken.'},
+ {id:'geleit', name:'Geleitschirm', kind:'Passiv', cd:0, dmg:null,
+  icon:'M12 3 L20 6 L20 12 C20 17 16 20 12 21 C8 20 4 17 4 12 L4 6 Z',
+  holders:{2:1, 3:3, 6:2},
+  effect:'Abfanggitter für benachbarte Verbündete: fängt 35 % aller Sprengköpfe (Torpedos/Raketen) und Jägerangriffe ab, +5 % je Stufe über der Freischaltung. Ab Freischaltung +2 Stufen zusätzlich +1 Reflektiv-Stufe für das geschützte Schiff.',
+  counter:'Sättigungsangriffe (mehr Torpedos als abgefangen werden können), EMP auf die Fregatte.',
+  lore:'Die besten Fregatten-Kapitäne sterben selten berühmt – aber ihre Schützlinge kommen nach Hause.'},
+ {id:'kommando', name:'Kommando-Netz', kind:'Passiv · Aura', cd:0, dmg:null,
+  icon:'M12 4 L12 20 M4 12 L20 12 M12 12 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M5 5 L8 8 M19 5 L16 8 M5 19 L8 16 M19 19 L16 16',
+  holders:{3:1, 6:3, 7:1},
+  effect:'Verbündete im Radius 3: +10 % Trefferchance, +20 % Abwehr gegen Entern. Enthüllt getarnte Einheiten im Radius 2. Fällt das Kommandoschiff, verlieren verbündete Schiffe 1 Runde Koordination.',
+  counter:'Kommandoschiff gezielt ausschalten (Lanze, EMP). Mehrere Netze überlagern sich nicht.',
+  lore:'Eine Flotte ohne Kopf ist nur eine Ansammlung von Schiffen.'},
+ {id:'anker', name:'Gravitationsanker', kind:'Aktiv', cd:4, dmg:null,
+  icon:'M12 3 L12 18 M7 8 L17 8 M5 14 C5 19 19 19 19 14 M12 3 m-2 0 a2 2 0 1 0 4 0',
+  holders:{3:2, 7:1},
+  effect:'Traktorstrahl hält ein Ziel bis zur eigenen Größenklasse 2 Runden fest: keine Bewegung, kein Mikrosprung, keine Flucht. Giants können jedes Ziel halten.',
+  counter:'EMP auf den Anker-Erzeuger bricht den Strahl. Ein größeres Schiff kann nicht gehalten werden.',
+  lore:'Wer vor dem Kreuzer fliehen will, merkt zu spät, dass der Raum um ihn herum zäh geworden ist.'},
+ {id:'werft', name:'Feldwerft', kind:'Aktiv / Passiv', cd:0, dmg:null,
+  icon:'M4 20 L20 20 M6 20 L6 10 L10 10 L10 20 M14 20 L14 6 L18 6 L18 20 M8 10 L8 6',
+  holders:{6:2, 7:1},
+  effect:'Repariert pro Runde 5 % der Struktur aller angedockten oder benachbarten Schiffe. Produziert 1 Ersatz-Jäger pro Runde (2 ab Stufe 4), solange Hangarplätze frei sind.',
+  counter:'Hangar- und Werftbereiche sind Schwachstellen: Treffer mit Lanze oder Sprengköpfen stoppen die Werft für 2 Runden.',
+  lore:'Im Bauch des Trägers riecht es nach heißem Metall und Kaffee – rund um die Uhr.'},
+ {id:'sprung', name:'Mikrosprung (Faltantrieb)', kind:'Aktiv', cd:5, dmg:null,
+  icon:'M4 12 C4 6 10 6 12 12 C14 18 20 18 20 12 M17 9 L20 12 L23 9',
+  holders:{1:5, 2:5, 3:5, 6:4, 7:3},
+  effect:'Teleport um bis zu 6 Felder ohne Gelegenheitsfeuer. Fregatten springen gemeinsam mit einem benachbarten Verbündeten (Begleitsprung). Nach dem Sprung 1 Runde −20 % Trefferchance.',
+  counter:'Gravitationsanker verhindert den Sprung. Sprungausgänge sind 1 Runde vorher als Raumverzerrung sichtbar.',
+  lore:'Der Raum faltet sich wie Papier. Wer zuschaut, sieht für einen Moment zwei Sterne, wo eben einer war.'},
+ {id:'tarn', name:'Phasenschleier (Tarnfeld)', kind:'Aktiv', cd:4, dmg:null,
+  icon:'M2 12 C6 5 18 5 22 12 C18 19 6 19 2 12 M4 20 L20 4',
+  holders:{4:3, 5:5},
+  effect:'Unsichtbar für bis zu 3 Runden oder bis zum ersten Schuss. Der erste Angriff aus der Tarnung verursacht +50 % Schaden und kann nicht abgefangen werden.',
+  counter:'Kommando-Netz und Aufklärer enthüllen im Radius; Flächenwaffen treffen auch Unsichtbare.',
+  lore:'Die Sensoren zeigten nichts. Dann zeigten sie nur noch Trümmer.'},
+ {id:'schwarm', name:'Schwarm-Protokoll', kind:'Passiv', cd:0, dmg:null,
+  icon:'M6 8 L9 6 L9 10 Z M15 6 L18 8 L15 10 Z M10 15 L13 13 L13 17 Z M18 16 L21 14 L21 18 Z M3 15 L6 13 L6 17 Z',
+  holders:{5:2},
+  effect:'+5 % Schaden pro weiterem Jäger in derselben Formation (max. +30 %). Ab 6 Jägern zählt die Formation als ein Flächenziel: Flak und EMP treffen dann alle gleichzeitig.',
+  counter:'Fregatten mit Geleitschirm, Flächen-Flak, EMP-Ionenschlag auf dichte Formationen.',
+  lore:'Allein ist ein Jäger eine Mücke. Im Schwarm ist er ein Sturm.'},
+];
+
+/* Kulturen / Rassen */
+const CULTURES = [
+ {id:'terra', name:'Terranische Union', race:'Menschen', color:'#338ced',
+  lore:'Die Menschheit kam spät ins All, aber in großer Zahl. Ihre Schiffe sind modular, robust und reparaturfreundlich – nichts Spektakuläres, aber alles funktioniert, und es gibt viele davon. Die Union ist ein zerstrittenes Bündnis aus Kolonien, das nur angesichts äußerer Bedrohung zusammenrückt.',
+  look:'Graue Stahlplatten, Kennnummern am Bug, sichtbare Schweißnähte, Positionslichter. Funktional statt schön.',
+  curve:'Linear: keine besonderen Stärken, keine Löcher. Die Referenz-Kultur, an der alle anderen gemessen werden.',
+  mods:{},
+  shifts:{enter:-1},
+  signature:{name:'Notschottung', text:'Einmal pro Gefecht überlebt jedes Schiff einen tödlichen Treffer mit 1 % Rest-Struktur.'},
+  classes:{1:'Hammer-Klasse',2:'Wächter-Klasse',3:'Bastion-Klasse',4:'Falke-Klasse',5:'Hornisse',6:'Albatros-Klasse',7:'Arkologie-Klasse'},
+  ideas:{1:'Modularer Waffenring: Die Frontkanone kann vor dem Gefecht gegen zusätzliche Torpedorohre getauscht werden.',
+         2:'Serienproduktion: Fregatten kosten 20 % weniger – Masse statt Klasse.',
+         3:'Ersatzbrücke: Fällt der Kreuzer, springt das Kommando-Netz auf das nächste Schiff über (statt 1 Runde Chaos).',
+         4:'Zollkutter-Variante mit Scannern statt Torpedos – enthüllt Tarnfelder im Radius 3.',
+         5:'Zweisitzer mit Bordschütze an der Dachkanone: +10 % Treffer, aber teurer.',
+         6:'Umgebaute Kolonietransporter: Träger können Bodentruppen auf Planeten absetzen.',
+         7:'Arkologien sind politisches Zentrum: Geht eine verloren, sinkt die Moral aller Flotten.'}},
+ {id:'vael', name:'Vael’Shari', race:'Lichtgeborene (Kristallwesen)', color:'#9887ef',
+  lore:'Ein Volk aus lebendem Kristall, das Licht als Sprache benutzt. Ihre Schiffe sind gewachsene Kristallgitter, die Energie leiten wie Nervenbahnen. Kinetische Waffen halten sie für barbarisch – dafür sind ihre Laser die besten der Galaxis.',
+  look:'Facettierte, halbdurchsichtige Rümpfe, die im Gefecht aufglühen; keine einzige gerade Linie; Schiffe „singen“ im Funkspektrum.',
+  curve:'Früh überlegen (Laser zerschneiden Pionier-Schilde), spät unter Druck, weil Reflektiv-Abwehr 4–5 ihre Hauptwaffe neutralisiert. Sie müssen Durchschlag über Fähigkeiten holen.',
+  mods:{titanMul:0.7, refl:1, mag:-1, laserMul:1.6, kinCountMul:0.6, agil:1},
+  shifts:{tarn:-1},
+  signature:{name:'Prismenbrechung', text:'Laser springen auf ein zweites Ziel im Umkreis über und verursachen dort 50 % Schaden.'},
+  classes:{1:'Splitter',2:'Schimmer',3:'Kathedrale',4:'Funke',5:'Lichtnadel',6:'Lichtgarten',7:'Sonnenkristall'},
+  ideas:{1:'Statt Frontkanone eine Fokuslanze: gebündelter Laser, der 1 Stufe Reflektiv-Abwehr ignoriert.',
+         2:'Spiegel-Fregatte: wirft 15 % des abgewehrten Laserschadens auf den Schützen zurück.',
+         3:'Chor-Kreuzer: Jedes Vael’Shari-Schiff im Netz erhöht die Laserleistung aller um 5 %.',
+         4:'Lichtsegler ohne Antriebssignatur – Phasenschleier schon ab Stufe 2.',
+         5:'Lichtnadel: keine Frontgeschütze, stattdessen 2 Laserlanzen mit je 80 kW.',
+         6:'Lichtgärten „wachsen“ Jäger statt sie zu bauen: Nachschub kostet keine Ressourcen, nur Zeit.',
+         7:'Sonnenkristall: tankt Sternenlicht und operiert unbegrenzt ohne Nachschub.'}},
+ {id:'krag', name:'Kraggar-Dominion', race:'Reptiloide Kriegerkaste', color:'#eb6263',
+  lore:'Kaltblütige Krieger von einer Welt mit dreifacher Schwerkraft. Ehre bedeutet für sie Nahkampf: Wer einen Gegner nicht berührt hat, hat nicht gekämpft. Ihre Schiffe sind schwer, langsam und brutal – und tragen Trophäen besiegter Feinde am Rumpf.',
+  look:'Dicke, dunkle Panzerplatten mit Rammspornen, rote Wärmeschlitze, Trophäenplatten früherer Gegner.',
+  curve:'Langsamer Start (träge, schwache Laser), ab Stufe 3 durch Panzer und Kaliber kaum aufzuhalten.',
+  mods:{titanMul:1.4, mag:1, refl:-1, calMul:1.2, laserMul:0.6, agil:-2, crewMul:1.5},
+  shifts:{enter:-2},
+  signature:{name:'Rammsporn', text:'Rammangriff: Schaden = 10 % der eigenen Struktur, das Ziel verliert 1 Runde. Der Rammer erleidet 3 %.'},
+  classes:{1:'Schädelspalter',2:'Klauenwache',3:'Kriegsthron',4:'Reißzahn',5:'Stachel',6:'Kriegsfeste',7:'Weltenbrecher'},
+  ideas:{1:'Doppel-Rammsporn statt Torpedorohren; Enterkommando ab Stufe 1 mit doppelter Mannschaft.',
+         2:'Kaum gebaut – gelten als „feige“. Stattdessen schwer gepanzerte Eskort-Korvetten.',
+         3:'Kriegsthron: Der Kommandant kämpft persönlich – +Moral, aber sein Tod lässt die ganze Flotte wanken.',
+         4:'Enterboot: dockt an und setzt 40 Krieger ab – Enterchance +20 %.',
+         5:'Schwere Jäger mit 2 Piloten und Bombenschacht: langsamer, aber 50 % mehr Panzer.',
+         6:'Kriegsfeste: weniger Jäger, dafür Enterkapsel-Katapulte mit 8 Kapseln.',
+         7:'Weltenbrecher: Spinal-Railgun mit 300 cm Kaliber, dafür nur ein Hangar.'}},
+ {id:'ixari', name:'Ixari-Schwarm', race:'Insektoide Schwarmintelligenz', color:'#0aac23',
+  lore:'Ein Schwarmbewusstsein aus Milliarden Drohnen, gelenkt von Brutköniginnen. Ixari-Schiffe sind gezüchtet, nicht gebaut: lebende Organismen mit Chitinpanzer, die heilen, wachsen und sich vermehren. Elektronik kennen sie kaum – deshalb prallt EMP fast wirkungslos an ihnen ab.',
+  look:'Organische, gerippte Formen, schillernde Chitinplatten, pulsierende Biolumineszenz. Jäger sehen aus wie riesige Insekten.',
+  curve:'Schwach in der Pionier-Ära, explodiert ab Stufe 3 durch Masse und Regeneration. Reflektive Panzerung bleibt ihre Schwäche.',
+  mods:{titanMul:0.8, emp:2, refl:-1, kinCountMul:1.3, hangarMul:2, agil:1, crewMul:3},
+  shifts:{werft:-1},
+  signature:{name:'Regeneration', text:'Jedes Schiff heilt pro Runde 3 % seiner Struktur – Chitin wächst nach.'},
+  classes:{1:'Stachler',2:'Schildkäfer',3:'Synapsenknoten',4:'Späher',5:'Schwärmer',6:'Brutmutter',7:'Königinnenschiff'},
+  ideas:{1:'Säurespucker: Frontkanone verschießt Ätz-Projektile, die Titan über 3 Runden zersetzen (−0,5 m je Runde).',
+         2:'Schildkäfer: lebender Panzer, der sich vor Verbündete schiebt und Treffer abfängt.',
+         3:'Synapsenknoten: doppelte Kommando-Netz-Reichweite; stirbt er, sind Schiffe 2 Runden verwirrt.',
+         4:'Larvenlegerin: legt Minen-Eier, aus denen nach 2 Runden Mini-Jäger schlüpfen.',
+         5:'Schwärmer: doppelte Anzahl, halber Panzer, müssen nicht zum Träger zurück.',
+         6:'Brutmutter: produziert 2 Jäger pro Runde statt 1.',
+         7:'Königinnenschiff: brütet während des Gefechts neue Schiffe aus; stirbt es, zerfällt die Flotte.'}},
+ {id:'konv', name:'Die Konvergenz', race:'Maschinenintelligenz (KI)', color:'#d28e05',
+  lore:'Ehemalige Diener-KIs, die ihre Schöpfer überlebt haben. Die Konvergenz denkt in Millisekunden und Wahrscheinlichkeiten. Ihre Schiffe brauchen keine Crew, keine Luft und keinen Schlaf – nur Energie und Ersatzteile. Ihre größte Angst: ein elektromagnetischer Puls.',
+  look:'Perfekt symmetrische, matt-schwarze Geometrie mit leuchtenden Datenlinien. Kein einziges Fenster.',
+  curve:'Stark im Mittelfeld durch Präzision und Mündungsgeschwindigkeit, aber gefährlich EMP-anfällig, bis die Härtung ab Stufe 4 aufholt.',
+  mods:{emp:-1, mag:1, velMul:1.25, crewMul:0},
+  shifts:{kommando:-1, sprung:-1},
+  signature:{name:'Kollektiv-Zielerfassung', text:'+15 % Trefferchance für alle Schiffe, die in derselben Runde dasselbe Ziel beschießen.'},
+  classes:{1:'Vektor',2:'Firewall',3:'Knoten',4:'Ping',5:'Drohne',6:'Schwarm-Server',7:'Monolith'},
+  ideas:{1:'Ohne Crew: Ein sterbender Zerstörer kann sich als gelenktes Projektil ins Ziel stürzen.',
+         2:'Firewall: Abfanggitter +15 % durch Vorhersage-Algorithmen.',
+         3:'Knoten: verknüpft die Feuerleitung – alle Schiffe im Netz feuern als eine gemeinsame Salve.',
+         4:'Ping: Aufklärer, der Tarnfelder im Radius 4 enthüllt.',
+         5:'Drohnen ohne Pilot: Agilität +1, aber bei misslungenem EMP-Resist sofort zerstört.',
+         6:'Schwarm-Server: steuert doppelt so viele Jäger, solange kein EMP in der Nähe ist.',
+         7:'Monolith: kann gegnerische KI- und Drohnenschiffe hacken (Übernahme statt Entern).'}},
+ {id:'aurel', name:'Aurel-Nomaden', race:'Humanoides Wandervolk', color:'#e24d8b',
+  lore:'Ein Volk ohne Heimatwelt. Seit Jahrhunderten ziehen die Aurel in riesigen Karawanen zwischen den Sternen umher und leben von Handel, Bergbau – und gelegentlich Piraterie. Für sie ist ein Giant kein Kriegsschiff, sondern ihr Zuhause.',
+  look:'Bunte, geflickte Rümpfe, Segelflächen aus Solarfolie, Familienwappen an jedem Schiff. Nichts wird je weggeworfen.',
+  curve:'Mobilität statt Feuerkraft: Faltantriebe zwei Stufen früher, leichte Panzer, starke Logistik.',
+  mods:{titanMul:0.85, agil:2, hangarMul:1.2},
+  shifts:{sprung:-2, werft:-1},
+  signature:{name:'Karawane', text:'Giants und Träger nehmen beschädigte Schiffe in den Hangar auf und reparieren sie; Rückzug kostet keine Moral.'},
+  classes:{1:'Säbel',2:'Hüterin',3:'Ältestenschiff',4:'Schwalbe',5:'Kolibri',6:'Herdenschiff',7:'Heimatschiff'},
+  ideas:{1:'Prisenjäger: Enterkommando ab Stufe 1, erbeutete Schiffe bringen Ressourcen.',
+         2:'Geleitfregatte mit Frachtmodul: verteilt mitten im Gefecht Munition (+1 Salve für Nachbarn).',
+         3:'Ältestenschiff: Diplomatie-Modul, kann neutrale Schiffe oder Söldner anwerben.',
+         4:'Schmuggler: Phasenschleier ab Stufe 2, dafür keine Torpedos.',
+         5:'Kolibri: Mehrzweckjäger, die außerhalb des Gefechts als Bergbau-Shuttle dienen.',
+         6:'Herdenschiff: Hangar +50 %, dafür halbe Eigenbewaffnung.',
+         7:'Heimatschiff: doppelte Bevölkerung; geht es verloren, ist das Volk verloren – höchste Moral im Gefecht.'}},
+];
+
+/* Silhouetten (Draufsicht, Bug rechts) im 200×80-Feld */
+const SHAPES = {
+ 5:{p:'M196 40 L120 30 L70 8 L58 10 L74 32 L24 30 L10 22 L4 24 L8 40 L4 56 L10 58 L24 50 L74 48 L58 70 L70 72 L120 50 Z', d:'M120 36 L150 38 M120 44 L150 42 M78 40 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0'},
+ 4:{p:'M198 40 L168 30 L120 27 L60 27 L40 18 L20 18 L14 26 L6 28 L6 52 L14 54 L20 62 L40 62 L60 53 L120 53 L168 50 Z', d:'M170 40 L198 40 M60 33 L120 33 M60 47 L120 47'},
+ 2:{p:'M198 40 L170 30 L130 24 L112 14 L90 14 L80 22 L30 24 L10 30 L4 34 L4 46 L10 50 L30 56 L80 58 L90 66 L112 66 L130 56 L170 50 Z', d:'M100 40 m-7 0 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 M150 40 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M50 40 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0'},
+ 1:{p:'M199 40 L182 35 L150 24 L100 18 L60 18 L34 24 L8 28 L3 34 L3 46 L8 52 L34 56 L60 62 L100 62 L150 56 L182 45 Z', d:'M60 40 L199 40 M90 28 L130 30 M90 52 L130 50'},
+ 3:{p:'M196 40 L176 26 L140 14 L60 12 L28 18 L8 28 L4 34 L4 46 L8 52 L28 62 L60 68 L140 66 L176 54 Z', d:'M60 40 L150 40 M80 26 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M80 54 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M120 26 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M120 54 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M44 34 L44 46'},
+ 6:{p:'M198 30 L198 50 L184 60 L150 62 L140 70 L60 70 L50 64 L14 62 L2 54 L2 26 L14 18 L50 16 L60 10 L140 10 L150 18 L184 20 Z', d:'M20 32 L190 32 M20 48 L190 48 M30 40 L180 40 M100 10 L100 18 M100 62 L100 70'},
+ 7:{p:'M199 40 L186 22 L160 10 L120 4 L80 4 L40 10 L14 22 L1 40 L14 58 L40 70 L80 76 L120 76 L160 70 L186 58 Z', d:'M10 40 L199 40 M100 40 m-22 0 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0 M100 40 m-34 0 a34 30 0 1 0 68 0 a34 30 0 1 0 -68 0 M40 20 L40 60 M160 20 L160 60'},
+};
+
+/* =====================================================================
+   BERECHNUNG
+   ===================================================================== */
+const STEEL = 7850;                       // kg/m³
+const projMass = cal => STEEL*Math.PI/4*Math.pow(cal/100,2)*(2*cal/100); // Zylinder, Länge = 2×Kaliber
+const shotE = (w) => 0.5*projMass(w.cal)*Math.pow(w.v*1000,2);           // J pro Schuss
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const T_BY_ID = Object.fromEntries(TYPES.map(t=>[t.id,t]));
+const C_BY_ID = Object.fromEntries(CULTURES.map(c=>[c.id,c]));
+const S_BY_ID = Object.fromEntries(SPECIALS.map(s=>[s.id,s]));
+
+function specialLevel(sp, typeId, cult){
+  const base = sp.holders[typeId]; if(base==null) return null;
+  return Math.max(1, base + ((cult.shifts||{})[sp.id]||0));
+}
+
+function build(typeId, lv, cultId){
+  const t=T_BY_ID[typeId], c=C_BY_ID[cultId]||CULTURES[0], m=c.mods||{}, b=t.levels[lv-1];
+  const r1=x=>Math.round(x*10)/10;
+  const weapons = b.w.map(w=>{
+    const o={...w};
+    if(w.t==='kin'){ o.n=Math.max(1,Math.round(w.n*(m.kinCountMul||1))); o.v=r1(w.v*(m.velMul||1)); o.cal=Math.round(w.cal*(m.calMul||1)); }
+    if(w.t==='laser'){ o.kw=Math.round(w.kw*(m.laserMul||1)); }
+    return o;
+  });
+  // schwerste kinetische Waffe markieren (Ziel der Durchschlag-Lanze)
+  let main=null; weapons.forEach(w=>{ if(w.t==='kin' && (!main||w.cal>main.cal)) main=w; }); if(main) main.main=true;
+  const hangar = b.hangar ? {j:Math.round(b.hangar.j*(m.hangarMul||1)), k:b.hangar.k} : null;
+  const s = {
+    typeId, lv, cult:c.id, name:t.name, cls:c.classes[typeId], len:t.len,
+    titan: r1(b.titan*(m.titanMul||1)),
+    refl: clamp(b.refl+(m.refl||0),0,5), mag: clamp(b.mag+(m.mag||0),0,5), emp: clamp(b.emp+(m.emp||0),0,5),
+    agil: clamp(t.agil+(m.agil||0),1,10),
+    crew: Math.round(t.crew*(m.crewMul==null?1:m.crewMul)),
+    weapons, hangar,
+    specials: SPECIALS.map(sp=>({id:sp.id, from:specialLevel(sp,typeId,c)})).filter(x=>x.from!=null),
+    note:b.note,
+  };
+  s.res = {laser:s.refl*0.18, kin:s.mag*0.18, emp:Math.min(1,s.emp*0.2)};
+  s.kinE = weapons.filter(w=>w.t==='kin').reduce((a,w)=>a+w.n*shotE(w),0);
+  s.sprengE = weapons.filter(w=>w.t==='spreng').reduce((a,w)=>a+w.n*w.mj*1e6,0);
+  s.laserW = weapons.filter(w=>w.t==='laser').reduce((a,w)=>a+w.n*w.kw*1e3,0);
+  s.active = s.specials.filter(x=>x.from<=lv).map(x=>x.id);
+  return s;
+}
+const hpOf=(s,factor)=> s.titan*s.len*factor*1e6;          // J
+const hitChance=(s)=> (s.len/(s.len+100))*(1-0.04*s.agil);
+
+/* =====================================================================
+   FORMATIERUNG
+   ===================================================================== */
+const nf=(v,d=0)=>v.toLocaleString('de-DE',{maximumFractionDigits:d,minimumFractionDigits:0});
+function fmtE(j){ if(!j) return '–'; const u=[['PJ',1e15],['TJ',1e12],['GJ',1e9],['MJ',1e6],['kJ',1e3]]; for(const [n,f] of u){ if(j>=f) return nf(j/f, j/f<10?2:j/f<100?1:0)+' '+n; } return nf(j)+' J'; }
+function fmtW(w){ if(!w) return '–'; if(w>=1e9) return nf(w/1e9,2)+' GW'; if(w>=1e6) return nf(w/1e6,w<1e7?2:1)+' MW'; return nf(w/1e3)+' kW'; }
+const pct=v=>nf(v*100)+' %';
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function weaponLabel(w){
+  if(w.t==='kin') return `${w.n}× ${w.name} <span class="faint">(${nf(w.v,1)} km/s, ${w.cal} cm)</span>`;
+  if(w.t==='laser') return `${w.n}× ${w.name} <span class="faint">(à ${w.kw>=1000?nf(w.kw/1000,1)+' MW':nf(w.kw)+' kW'})</span>`;
+  return `${w.n}× ${w.name} <span class="faint">(Sprengkopf ${nf(w.mj)} MJ)</span>`;
+}
+function weaponPlain(w){
+  if(w.t==='kin') return `${w.n} ${w.name} (${nf(w.v,1)} km/s, ${w.cal} cm)`;
+  if(w.t==='laser') return `${w.n} ${w.name} (á ${w.kw} kW)`;
+  return `${w.n} ${w.name} (${w.mj} MJ)`;
+}
+function silhouette(typeId,{w=200,h=80,fill='var(--accent)',stretch=false}={}){
+  const s=SHAPES[typeId];
+  return `<svg viewBox="0 0 200 80" width="${w}" height="${h}" ${stretch?'preserveAspectRatio="none"':''} aria-hidden="true">
+    <path d="${s.p}" fill="${fill}" fill-opacity=".22" stroke="${fill}" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    <path d="${s.d}" fill="none" stroke="${fill}" stroke-opacity=".7" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function icon(path,color='var(--text)',size=22){
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+}
+function pips(n,color){ let o='<span class="pips">'; for(let i=1;i<=5;i++) o+=`<i class="${i<=n?'on':''}" style="${i<=n?'background:'+color:''}"></i>`; return o+'</span>'; }
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+const DEF = {tab:'overview', cult:'terra', type:1, lv:1, sizeLog:false, metric:'hp',
+  A:{c:'terra',t:1,l:3}, B:{c:'krag',t:3,l:3}, pulse:30, factor:2, lanceA:false, lanceB:false};
+let S;
+try{ S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ssKodex')||'{}')); }catch(e){ S={...DEF}; }
+const save=()=>{ try{localStorage.setItem('ssKodex',JSON.stringify(S));}catch(e){} };
+const cult=()=>C_BY_ID[S.cult]||CULTURES[0];
+
+/* =====================================================================
+   CHARTS (SVG, mit Hover)
+   ===================================================================== */
+function levelChart({series, kind='line', yMax, log=false, fmt=v=>v, height=190, yMin}){
+  const W=330,H=height,m={l:52,r:kind==='line'?62:10,t:12,b:28};
+  const pw=W-m.l-m.r, ph=H-m.t-m.b, n=5;
+  const x=i=>m.l+pw*(i+.5)/n;
+  let lo, hi, ticks;
+  if(log){
+    const vals=series.flatMap(s=>s.values).filter(v=>v>0);
+    lo=Math.floor(Math.log10(Math.min(...vals))); hi=Math.ceil(Math.log10(Math.max(...vals)));
+    if(hi===lo) hi=lo+1;
+    ticks=[]; const step=Math.max(1,Math.ceil((hi-lo)/4)); for(let e=lo;e<=hi;e+=step) ticks.push(Math.pow(10,e));
+  } else { lo=yMin||0; hi=yMax; ticks=[0,.25,.5,.75,1].map(f=>lo+(hi-lo)*f); }
+  const y=v=> log ? m.t+ph*(1-(Math.log10(Math.max(v,Math.pow(10,lo)))-lo)/(hi-lo)) : m.t+ph*(1-(v-lo)/(hi-lo));
+  let g='';
+  ticks.forEach(tv=>{ const yy=y(tv); g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${yy}" y2="${yy}" stroke="var(--grid)" stroke-width="1"/>
+     <text x="${m.l-6}" y="${yy+4}" text-anchor="end" font-size="10.5" fill="var(--muted)" class="num">${fmt(tv)}</text>`; });
+  g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${m.t+ph}" y2="${m.t+ph}" stroke="var(--axis)"/>`;
+  for(let i=0;i<n;i++) g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--muted)">St. ${i+1}</text>`;
+  let marks='';
+  if(kind==='bar'){
+    const s=series[0], bw=pw/n*0.52;
+    s.values.forEach((v,i)=>{ const yy=y(v), x0=x(i)-bw/2, base=m.t+ph, r=Math.min(4,base-yy);
+      const sel = s.sel===i;
+      marks+=`<path d="M${x0} ${base} L${x0} ${yy+r} Q${x0} ${yy} ${x0+r} ${yy} L${x0+bw-r} ${yy} Q${x0+bw} ${yy} ${x0+bw} ${yy+r} L${x0+bw} ${base} Z" fill="${s.color}" fill-opacity="${sel?1:.55}"/>`;
+      if(sel) marks+=`<text x="${x(i)}" y="${yy-5}" text-anchor="middle" font-size="11" fill="var(--text)" class="num">${fmt(v)}</text>`;
+    });
+  } else {
+    series.forEach(s=>{
+      const d=s.values.map((v,i)=>`${i?'L':'M'}${x(i)} ${y(v)}`).join(' ');
+      marks+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round"/>`;
+    });
+    series.forEach(s=>{ s.values.forEach((v,i)=>{ marks+=`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${s.color}" stroke="var(--panel)" stroke-width="2"/>`; }); });
+    // direkte Beschriftung am rechten Rand, Kollisionen auflösen
+    const labs=series.map(s=>({s,y:y(s.values[n-1])})).sort((a,b)=>a.y-b.y);
+    for(let i=1;i<labs.length;i++) if(labs[i].y-labs[i-1].y<13) labs[i].y=labs[i-1].y+13;
+    labs.forEach(l=>{ marks+=`<text x="${x(n-1)+10}" y="${l.y+4}" font-size="11" fill="var(--text)">${l.s.name}</text>`; });
+  }
+  // Hover-Spalten
+  let hits='';
+  for(let i=0;i<n;i++){
+    const rows=series.map(s=>`<div class="row"><span><span class="dot" style="background:${s.color}"></span> ${s.name}</span><b class="num">${fmt(s.values[i])}</b></div>`).join('');
+    const tip=`<b>Stufe ${i+1} · ${ERAS[i].name}</b>${rows}`;
+    hits+=`<rect class="hit" x="${m.l+pw*i/n}" y="${m.t}" width="${pw/n}" height="${ph}" data-tip="${esc(tip)}"/>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">${g}${marks}${hits}</svg>`;
+}
+function legend(items){ return `<div class="legend">${items.map(i=>`<span><span class="dot" style="background:${i.color}"></span>${i.name}</span>`).join('')}</div>`; }
+
+/* =====================================================================
+   RENDER: ÜBERSICHT
+   ===================================================================== */
+function renderOverview(){
+  const c=cult();
+  const sorted=[...TYPES].sort((a,b)=>a.len-b.len);
+  const W=1000, lab=150, maxW=W-lab-90, rowH=46;
+  const sc = S.sizeLog
+    ? (l=>((Math.log10(l)-Math.log10(20))/(Math.log10(2000)-Math.log10(20)))*maxW)
+    : (l=>l/2000*maxW);
+  let rows='';
+  sorted.forEach((t,i)=>{
+    const y=20+i*rowH, w=Math.max(6,sc(t.len));
+    rows+=`<g data-tip="${esc(`<b>${t.name}</b><br>${nf(t.len)} m Länge · ${t.role}`)}" style="cursor:pointer" data-goto="${t.id}">
+      <rect x="0" y="${y-4}" width="${W}" height="${rowH-4}" class="hit"/>
+      <text x="0" y="${y+20}" font-size="14" fill="var(--text)">${t.name}</text>
+      <text x="0" y="${y+35}" font-size="11.5" fill="var(--muted)">${c.classes[t.id]}</text>
+      <svg x="${lab}" y="${y}" width="${w}" height="34" viewBox="0 0 200 80" preserveAspectRatio="none">
+        <path d="${SHAPES[t.id].p}" fill="${c.color}" fill-opacity=".25" stroke="${c.color}" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>
+      <text x="${lab+w+10}" y="${y+22}" font-size="12.5" fill="var(--text)" class="num">${nf(t.len)} m</text></g>`;
+  });
+  // Achse
+  const axY=20+sorted.length*rowH+4;
+  let ax=`<line x1="${lab}" x2="${lab+maxW}" y1="${axY}" y2="${axY}" stroke="var(--axis)"/>`;
+  const tks=S.sizeLog?[20,50,100,200,500,1000,2000]:[0,250,500,750,1000,1250,1500,1750,2000];
+  tks.forEach(v=>{ const xx=lab+(S.sizeLog?sc(v):sc(v)); ax+=`<line x1="${xx}" x2="${xx}" y1="${axY}" y2="${axY+5}" stroke="var(--axis)"/><text x="${xx}" y="${axY+18}" text-anchor="middle" font-size="11" fill="var(--muted)" class="num">${nf(v)} m</text>`; });
+
+  document.getElementById('tab-overview').innerHTML = `
+  <div class="hero">
+    <div class="panel">
+      <h4>Flotten-Kodex</h4>
+      <h2>Ein Baukasten für alle Raumschiffe von StrategoSpace</h2>
+      <p>Dieser Kodex definiert <b>sieben Schiffstypen</b> vom 35-Meter-Jäger bis zum zwei Kilometer langen Stadtschiff, jeweils in <b>fünf Zeitstufen</b>. Jede Stufe legt Titanschilde, Reflektivlaser-Abwehr, Magnetschilde, EMP-Schutz und Bewaffnung fest.</p>
+      <p>Darüber liegen <b>Kulturen &amp; Rassen</b>: Sie verändern dieselben Basiswerte über Multiplikatoren, Stufen-Verschiebungen und eine eigene Signatur-Fähigkeit. So entstehen aus <b>einem Muster</b> beliebig viele unterschiedliche Einheiten. Wähle oben rechts eine Kultur, und alle Werte im Kodex passen sich an.</p>
+      <p class="muted small">Tipp: Über jedem Diagramm und jeder Zelle zeigt ein Hover-Fenster Details. Klicke auf einen Schiffstyp, um seine Datenkarte zu öffnen.</p>
+    </div>
+    <div class="panel">
+      <h4>Die drei Schutzschichten</h4>
+      <div class="meter"><span>Titanschild</span><div class="track"><div class="fill" style="width:100%;background:#7c8aa6"></div></div><span class="val">Struktur</span></div>
+      <p class="small muted" style="margin:-2px 0 10px">Physische Panzerung in Metern. Bestimmt die Struktur (Lebenspunkte).</p>
+      <div class="meter"><span>Reflektivlaser-Abwehr</span><div class="track"><div class="fill" style="width:90%;background:var(--s-laser)"></div></div><span class="val">18 %/St.</span></div>
+      <div class="meter"><span>Magnetschild</span><div class="track"><div class="fill" style="width:90%;background:var(--s-kin)"></div></div><span class="val">18 %/St.</span></div>
+      <div class="meter"><span>EMP-Schutz</span><div class="track"><div class="fill" style="width:100%;background:var(--s-emp)"></div></div><span class="val">20 %/St.</span></div>
+      <p class="small muted" style="margin-top:8px">Reflektiv senkt Laserschaden, Magnetschilde lenken kinetische Projektile ab, EMP-Schutz ist die Chance, einem Ionenschlag zu widerstehen. Maximum Stufe 5: 90 % / 90 % / 100 %.</p>
+    </div>
+  </div>
+
+  <h4 class="mt2">Die fünf Zeitstufen</h4>
+  <div class="eras">${ERAS.map(e=>`<div class="era"><div class="n">${e.lv}</div><h3>${e.name}</h3><p>${e.text}</p></div>`).join('')}</div>
+
+  <div class="panel mt2">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div><h4 style="margin:0">Größenvergleich</h4><div class="small muted">Länge maßstabsgetreu · Silhouetten in der Farbe der gewählten Kultur (${c.name})</div></div>
+      <div class="toggle"><button data-size="lin" class="${S.sizeLog?'':'on'}">Linear</button><button data-size="log" class="${S.sizeLog?'on':''}">Logarithmisch</button></div>
+    </div>
+    <svg viewBox="0 0 ${W} ${axY+26}" width="100%" class="mt">${rows}${ax}</svg>
+  </div>
+
+  <h4 class="mt2">Schiffstypen</h4>
+  <div class="grid g4">${TYPES.map(t=>{ const s=build(t.id,1,c.id), s5=build(t.id,5,c.id);
+    return `<div class="panel typecard" data-goto="${t.id}">
+      <div style="display:flex;justify-content:space-between"><span class="tag">Typ ${t.id}</span><span class="small muted num">${nf(t.len)} m</span></div>
+      <div class="sil">${silhouette(t.id,{w:'100%',h:56,fill:c.color})}</div>
+      <h3>${t.name}</h3><div class="small" style="color:${c.color}">${c.classes[t.id]}</div>
+      <p class="small muted" style="margin:6px 0 8px">${t.short}</p>
+      <div class="kv"><span>Titan <b>${nf(s.titan,1)}→${nf(s5.titan,1)} m</b></span><span>Agilität <b>${s.agil}</b></span></div>
+    </div>`;}).join('')}</div>`;
+}
+
+/* =====================================================================
+   RENDER: SCHIFFSTYPEN
+   ===================================================================== */
+function renderShips(){
+  const c=cult(), t=T_BY_ID[S.type], s=build(t.id,S.lv,c.id);
+  const all=[1,2,3,4,5].map(l=>build(t.id,l,c.id));
+  const hp=hpOf(s,S.factor);
+  const meter=(label,v,color,txt)=>`<div class="meter"><span>${label}</span><div class="track"><div class="fill" style="width:${v*100}%;background:${color}"></div></div><span class="val">${txt}</span></div>`;
+  const maxTitan=Math.max(...all.map(x=>x.titan));
+  const specs=s.specials.map(x=>{ const sp=S_BY_ID[x.id], on=x.from<=S.lv;
+     return `<span class="chip ${on?'':'off'}" data-tip="${esc(`<b>${sp.name}</b> (${sp.kind})<br>${sp.effect}`)}">${icon(sp.icon,on?c.color:'var(--muted)',15)} <b>${sp.name}</b> <span class="faint">${on?'aktiv':'ab St. '+x.from}</span></span>`; }).join('') || '<span class="muted small">Keine Spezialfähigkeit.</span>';
+  const crewTxt = s.crew===0 ? '0 (autonom)' : nf(s.crew);
+
+  document.getElementById('tab-ships').innerHTML = `
+  <div class="shiplayout">
+    <div class="typelist">${TYPES.map(x=>`<button data-type="${x.id}" class="${x.id===t.id?'on':''}"><span class="no">${x.id}</span><span>${x.name}<small>${nf(x.len)} m</small></span></button>`).join('')}</div>
+    <div>
+      <div class="panel">
+        <div class="shiphead">
+          <div>
+            <div class="cls">${c.classes[t.id]} · ${c.name}</div>
+            <h2 style="font-size:28px;margin:4px 0">${t.name} ${t.id}.${S.lv}</h2>
+            <div class="muted">${t.role}</div>
+            <div class="kv mt"><span>Länge <b>${nf(t.len)} m</b></span><span>Besatzung <b>${crewTxt}</b></span><span>Agilität <b>${s.agil}/10</b></span>${s.hangar?`<span>Hangar <b>${s.hangar.j} Jäger${s.hangar.k?' + '+s.hangar.k+' Korvetten':''}</b></span>`:''}</div>
+          </div>
+          <div>${silhouette(t.id,{w:'100%',h:120,fill:c.color})}</div>
+        </div>
+        <p class="mt">${t.text}</p>
+        <div class="grid g3 mt">
+          <div><h4>Stärken</h4><ul class="clean small">${t.pros.map(p=>`<li>${p}</li>`).join('')}</ul></div>
+          <div><h4>Schwächen</h4><ul class="clean small">${t.cons.map(p=>`<li>${p}</li>`).join('')}</ul></div>
+          <div><h4>Taktik</h4><p class="small">${t.tactic}</p></div>
+        </div>
+      </div>
+
+      <div class="panel mt">
+        <h4>Zeitstufe wählen</h4>
+        <div class="lvbar">${ERAS.map(e=>`<button data-lv="${e.lv}" class="${e.lv===S.lv?'on':''}"><b>${t.id}.${e.lv}</b><span>${e.name}</span></button>`).join('')}</div>
+        <div class="note mt">${s.note}</div>
+
+        <div class="statbig mt">
+          <div class="stat"><div class="l">Titanschild</div><div class="v num">${nf(s.titan,1)} m</div><div class="d">Struktur ≈ ${fmtE(hp)}</div></div>
+          <div class="stat"><div class="l">Kinetik je Salve</div><div class="v num">${fmtE(s.kinE)}</div><div class="d">Mündungsenergie aller Rohre</div></div>
+          <div class="stat"><div class="l">Laserleistung</div><div class="v num">${fmtW(s.laserW)}</div><div class="d">Dauerleistung gesamt</div></div>
+          <div class="stat"><div class="l">Sprengköpfe je Salve</div><div class="v num">${fmtE(s.sprengE)}</div><div class="d">Torpedos / Raketen</div></div>
+        </div>
+
+        <div class="grid g2 mt">
+          <div>
+            <h4>Verteidigung</h4>
+            ${meter('Titanschild', s.titan/Math.max(60,maxTitan), '#7c8aa6', nf(s.titan,1)+' m')}
+            ${meter('Reflektivlaser-Abwehr', s.res.laser, 'var(--s-laser)', 'St. '+s.refl+' · '+pct(s.res.laser))}
+            ${meter('Magnetschild', s.res.kin, 'var(--s-kin)', 'St. '+s.mag+' · '+pct(s.res.kin))}
+            ${meter('EMP-Schutz', s.res.emp, 'var(--s-emp)', 'St. '+s.emp+' · '+pct(s.res.emp))}
+            <p class="tiny faint mt">Kinetische Trefferchance gegen dieses Schiff: ${pct(hitChance(s))} (Größe &amp; Agilität).</p>
+          </div>
+          <div>
+            <h4>Bewaffnung</h4>
+            <table><thead><tr><th>Waffe</th><th>Typ</th><th class="r">pro Salve</th></tr></thead><tbody>
+            ${s.weapons.map(w=>`<tr><td>${weaponLabel(w)}${w.main&&s.active.includes('lanze')?' <span class="tag">Lanze</span>':''}</td>
+              <td><span class="dot" style="background:${DMG[w.t].color}"></span> ${DMG[w.t].name}</td>
+              <td class="r">${w.t==='kin'?fmtE(w.n*shotE(w)):w.t==='laser'?fmtW(w.n*w.kw*1e3):fmtE(w.n*w.mj*1e6)}</td></tr>`).join('')}
+            ${s.hangar?`<tr><td>Hangar: ${s.hangar.j} Jäger${s.hangar.k?', '+s.hangar.k+' Korvetten':''}</td><td class="muted">Träger</td><td class="r muted">separat</td></tr>`:''}
+            </tbody></table>
+          </div>
+        </div>
+
+        <h4 class="mt">Spezialfähigkeiten</h4>
+        <div class="spec-mini">${specs}</div>
+        <div class="mt" style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" data-copy="unit">Einheit als JSON kopieren</button>
+          <button class="btn" data-cmp="A">In Vergleich als A</button>
+          <button class="btn" data-cmp="B">In Vergleich als B</button>
+        </div>
+      </div>
+
+      <div class="panel mt">
+        <h4>Entwicklung über die Zeitstufen</h4>
+        <div class="charts">
+          <div class="chart"><h3 style="font-size:14px">Titanschild (m)</h3><div class="small muted">Gewählte Stufe hervorgehoben</div>
+            ${levelChart({series:[{name:'Titan',color:c.color,values:all.map(x=>x.titan),sel:S.lv-1}],kind:'bar',yMax:Math.ceil(maxTitan*1.15),fmt:v=>nf(v,1)+' m'})}</div>
+          <div class="chart"><h3 style="font-size:14px">Resistenzen (%)</h3>
+            ${legend([{name:'Laser',color:'var(--s-laser)'},{name:'Kinetik',color:'var(--s-kin)'},{name:'EMP',color:'var(--s-emp)'}])}
+            ${levelChart({series:[{name:'Laser',color:'var(--s-laser)',values:all.map(x=>x.res.laser*100)},{name:'Kinetik',color:'var(--s-kin)',values:all.map(x=>x.res.kin*100)},{name:'EMP',color:'var(--s-emp)',values:all.map(x=>x.res.emp*100)}],yMax:100,fmt:v=>nf(v)+' %',height:172})}</div>
+          <div class="chart"><h3 style="font-size:14px">Salvenenergie (log)</h3><div class="small muted">Kinetik + Sprengköpfe</div>
+            ${levelChart({series:[{name:'Salve',color:'var(--s-kin)',values:all.map(x=>x.kinE+x.sprengE),sel:S.lv-1}],kind:'bar',log:true,fmt:fmtE})}</div>
+        </div>
+        <h4 class="mt">Alle Stufen im Überblick</h4>
+        <div style="overflow-x:auto"><table>
+          <thead><tr><th>Stufe</th><th class="r">Titan</th><th class="r">Refl.</th><th class="r">Magn.</th><th class="r">EMP</th><th>Bewaffnung</th></tr></thead>
+          <tbody>${all.map(x=>`<tr style="${x.lv===S.lv?'background:var(--panel2)':''}"><td><b>${t.id}.${x.lv}</b><br><span class="tiny faint">${ERAS[x.lv-1].name}</span></td>
+            <td class="r">${nf(x.titan,1)} m</td><td class="r">${x.refl}</td><td class="r">${x.mag}</td><td class="r">${x.emp}</td>
+            <td class="small">${x.weapons.map(weaponPlain).join(', ')}${x.hangar?`, Hangar ${x.hangar.j} J${x.hangar.k?' / '+x.hangar.k+' K':''}`:''}</td></tr>`).join('')}</tbody></table></div>
+      </div>
+
+      <div class="panel mt" style="border-left:4px solid ${c.color}">
+        <h4>Kultur-Variante: ${c.name}</h4>
+        <h3 style="color:${c.color}">${c.classes[t.id]}</h3>
+        <p class="mt">${c.ideas[t.id]}</p>
+        <p class="small muted">Signatur der Kultur: <b>${c.signature.name}</b> – ${c.signature.text}</p>
+        <div class="mods">${modChips(c)}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* =====================================================================
+   RENDER: MATRIX
+   ===================================================================== */
+const METRICS = {
+  hp:   {name:'Struktur (Titan × Länge)', get:s=>hpOf(s,S.factor), fmt:fmtE, log:true},
+  kin:  {name:'Salvenenergie (Kinetik + Spreng)', get:s=>s.kinE+s.sprengE, fmt:fmtE, log:true},
+  laser:{name:'Laserleistung', get:s=>s.laserW, fmt:fmtW, log:true},
+  res:  {name:'Ø Resistenz (Laser/Kinetik/EMP)', get:s=>(s.res.laser+s.res.kin+s.res.emp)/3, fmt:pct, log:false},
+  titan:{name:'Titanschild (m)', get:s=>s.titan, fmt:v=>nf(v,1)+' m', log:false},
+};
+const RAMP=['#0e3d7e','#1757ac','#2370cd','#338ced','#6aabf1','#9dc8f7','#cce3fd'];
+function renderMatrix(){
+  const c=cult(), M=METRICS[S.metric];
+  const cells=TYPES.map(t=>[1,2,3,4,5].map(l=>build(t.id,l,c.id)));
+  const vals=cells.flat().map(M.get).filter(v=>v>0);
+  const f=v=>M.log?Math.log10(v):v;
+  const lo=f(Math.min(...vals)), hi=f(Math.max(...vals));
+  const idx=v=> v<=0 ? -1 : Math.round(clamp((f(v)-lo)/((hi-lo)||1),0,1)*(RAMP.length-1));
+  document.getElementById('tab-matrix').innerHTML = `
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end">
+      <div><h2>Zeitstufen-Matrix</h2><div class="muted small">Alle 35 Basis-Einheiten für <b style="color:${c.color}">${c.name}</b>. Klick öffnet die Datenkarte.</div></div>
+      <label class="cult-pick">Einfärben nach <select id="metricSel">${Object.entries(METRICS).map(([k,v])=>`<option value="${k}" ${k===S.metric?'selected':''}>${v.name}</option>`).join('')}</select></label>
+    </div>
+    <div class="ramp mt">niedrig ${RAMP.map(r=>`<i style="background:${r}"></i>`).join('')} hoch <span class="faint">· ${M.log?'logarithmische':'lineare'} Skala</span></div>
+    <div style="overflow-x:auto" class="mt">
+    <table class="matrix"><thead><tr><th></th>${ERAS.map(e=>`<th>Stufe ${e.lv}<br><span class="faint" style="font-weight:400">${e.name}</span></th>`).join('')}</tr></thead>
+    <tbody>${TYPES.map((t,ti)=>`<tr><th style="vertical-align:middle;min-width:130px"><div style="color:var(--text);font-size:14px">${t.id}. ${t.name}</div><div class="faint" style="font-weight:400">${nf(t.len)} m</div></th>
+      ${cells[ti].map(s=>{ const v=M.get(s), i=idx(v), bg=i<0?'var(--panel2)':RAMP[i], fg=i>=4?'#0b0f18':'#fff';
+        const tip=`<b>${t.name} ${t.id}.${s.lv}</b> · ${c.classes[t.id]}<br>${M.name}: <b>${M.fmt(v)}</b><br>Titan ${nf(s.titan,1)} m · Refl ${s.refl} · Magn ${s.mag} · EMP ${s.emp}<br>${s.weapons.length} Waffensysteme${s.active.length?'<br>Aktiv: '+s.active.map(a=>S_BY_ID[a].name).join(', '):''}`;
+        return `<td><div class="mcell" style="background:${bg};color:${fg}" data-open="${t.id}:${s.lv}" data-tip="${esc(tip)}">
+          <div class="mv num">${M.fmt(v)}</div><div class="ms num">T ${nf(s.titan,1)} · R${s.refl} M${s.mag} E${s.emp}</div></div></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
+    <p class="small muted mt">Zeilen-Muster: Jäger und Korvetten wachsen über Agilität und Waffen, Kreuzer und Giants über Schilde. Ab Stufe 4 sind große Schiffe gegen Standardwaffen fast immun – dort entscheiden Spezialfähigkeiten wie Durchschlag-Lanze, EMP-Ionenschlag und Gravitationsanker.</p>
+  </div>`;
+}
+
+/* =====================================================================
+   RENDER: SPEZIALFÄHIGKEITEN
+   ===================================================================== */
+function renderSpecials(){
+  const c=cult();
+  const cards=SPECIALS.map(sp=>{
+    const holders=TYPES.filter(t=>sp.holders[t.id]!=null).map(t=>{ const lv=specialLevel(sp,t.id,c), base=sp.holders[t.id];
+      return `<span class="chip"><b>${t.name}</b> ab St. ${lv}${lv!==base?` <span class="faint">(Basis ${base})</span>`:''}</span>`; }).join('');
+    return `<div class="panel spec">
+      <div class="top"><div class="ico">${icon(sp.icon,c.color)}</div><div><h3>${sp.name}</h3><div class="small muted">${sp.kind}${sp.cd?` · Abklingzeit ${sp.cd} Runden`:''}${sp.dmg?` · <span class="dot" style="background:${DMG[sp.dmg].color}"></span> ${DMG[sp.dmg].name}`:''}</div></div></div>
+      <div class="eff">${sp.effect}</div>
+      <div class="small"><b>Konter:</b> <span class="muted">${sp.counter}</span></div>
+      <div class="lore">${sp.lore}</div>
+      <div class="spec-mini">${holders}</div>
+    </div>`;}).join('');
+  const avail=`<table class="avail"><thead><tr><th>Fähigkeit</th>${TYPES.map(t=>`<th class="c" style="text-align:center">${t.name}</th>`).join('')}</tr></thead><tbody>
+    ${SPECIALS.map(sp=>`<tr><td>${sp.name}</td>${TYPES.map(t=>{ const lv=specialLevel(sp,t.id,c);
+      return `<td class="c">${lv?`<span class="lvdot" style="background:${c.color}" data-tip="${esc(`<b>${sp.name}</b><br>${t.name} ab Stufe ${lv}`)}">${lv}</span>`:'<span class="faint">–</span>'}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
+  document.getElementById('tab-specials').innerHTML = `
+  <div class="panel"><h2>Spezialfähigkeiten</h2>
+  <p class="muted">Zehn Fähigkeiten, die nur bestimmte Schiffstypen besitzen. Sie werden in einer bestimmten Zeitstufe freigeschaltet; Kulturen können die Freischaltung vorziehen (aktuell: <b style="color:${c.color}">${c.name}</b>). Zahlen in der Tabelle = Freischaltung ab Stufe.</p>
+  <div style="overflow-x:auto">${avail}</div></div>
+  <div class="grid g2 mt">${cards}</div>`;
+}
+
+/* =====================================================================
+   RENDER: KULTUREN
+   ===================================================================== */
+function modChips(c){
+  const m=c.mods||{}, out=[];
+  const mul=(k,label)=>{ if(m[k]!=null&&m[k]!==1){ const d=Math.round((m[k]-1)*100); out.push(`<span class="mod ${d>0?'up':'dn'}">${label} ${d>0?'+':''}${d} %</span>`);} };
+  const add=(k,label)=>{ if(m[k]){ out.push(`<span class="mod ${m[k]>0?'up':'dn'}">${label} ${m[k]>0?'+':''}${m[k]}</span>`);} };
+  mul('titanMul','Titan'); add('refl','Reflektiv'); add('mag','Magnetschild'); add('emp','EMP-Schutz');
+  mul('laserMul','Laserleistung'); mul('kinCountMul','Geschützanzahl'); mul('calMul','Kaliber'); mul('velMul','Mündungsgeschw.');
+  mul('hangarMul','Hangar'); add('agil','Agilität');
+  if(m.crewMul===0) out.push('<span class="mod">Keine Crew (autonom)</span>'); else mul('crewMul','Besatzung');
+  Object.entries(c.shifts||{}).forEach(([k,v])=>out.push(`<span class="mod up">${S_BY_ID[k].name} ${Math.abs(v)} Stufe${Math.abs(v)>1?'n':''} früher</span>`));
+  if(!out.length) out.push('<span class="mod">Referenzwerte (keine Modifikatoren)</span>');
+  return out.join('');
+}
+function renderCultures(){
+  const c=cult();
+  document.getElementById('tab-cultures').innerHTML = `
+  <h2>Kulturen &amp; Rassen</h2>
+  <p class="muted">Zeitstufen beschreiben <i>wann</i> eine Technik existiert – Kulturen beschreiben <i>wie</i> ein Volk sie nutzt. Jede Kultur verändert die Basiswerte über Multiplikatoren, Resistenz-Verschiebungen und vorgezogene Fähigkeiten. Klicke eine Kultur, um sie im ganzen Kodex anzuwenden.</p>
+  <div class="cgrid mt">${CULTURES.map(x=>`<div class="panel ccard ${x.id===c.id?'on':''}" style="--c:${x.color}" data-cult="${x.id}">
+     <h3><span>${x.name}</span>${x.id===c.id?'<span class="tag">aktiv</span>':''}</h3><div class="small" style="color:${x.color}">${x.race}</div>
+     <p class="small muted mt" style="margin-bottom:0">${x.lore.split('. ')[0]}.</p>
+     <div class="mods">${modChips(x)}</div></div>`).join('')}</div>
+
+  <div class="panel mt2" style="border-top:4px solid ${c.color}">
+    <div class="grid g2">
+      <div>
+        <h4>${c.race}</h4><h2 style="color:${c.color}">${c.name}</h2>
+        <p class="mt">${c.lore}</p>
+        <p><b>Erscheinungsbild:</b> <span class="muted">${c.look}</span></p>
+        <p><b>Tech-Kurve über die Zeitstufen:</b> <span class="muted">${c.curve}</span></p>
+        <div class="note" style="border-color:${c.color}"><b>Signatur-Fähigkeit: ${c.signature.name}</b><br>${c.signature.text}</div>
+        <h4 class="mt">Modifikatoren auf das Basismuster</h4><div class="mods">${modChips(c)}</div>
+      </div>
+      <div>
+        <h4>Ideen pro Schiffstyp</h4>
+        <table><tbody>${TYPES.map(t=>`<tr><td style="width:36%"><b>${c.classes[t.id]}</b><br><span class="tiny faint">${t.name}</span></td><td class="small">${c.ideas[t.id]}</td></tr>`).join('')}</tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel mt2">
+    <h4>Werkstatt: eine neue Kultur entwerfen</h4>
+    <div class="grid g3 small">
+      <div><b>1 · Philosophie</b><p class="muted">Was ist dem Volk wichtig? Ehre im Nahkampf (Kraggar), Licht und Reinheit (Vael’Shari), Masse (Ixari), Effizienz (Konvergenz), Freiheit (Aurel). Daraus folgen alle Zahlen.</p></div>
+      <div><b>2 · Zwei Stärken, eine klare Schwäche</b><p class="muted">Etwa +1 Stufe auf einen Schild und +40 % auf einen Waffentyp, dafür −1 Stufe auf einen anderen Schild. Die Schwäche macht die Kultur konterbar.</p></div>
+      <div><b>3 · Tech-Kurve</b><p class="muted">Früh stark und spät schwach (oder umgekehrt). So fühlt sich jede Zeitstufe pro Kultur anders an.</p></div>
+      <div><b>4 · Fähigkeits-Affinität</b><p class="muted">1–2 Spezialfähigkeiten früher freischalten. Nie mehr als 2 Stufen – sonst kippt die Balance.</p></div>
+      <div><b>5 · Signatur-Fähigkeit</b><p class="muted">Genau eine Regel, die nur dieses Volk hat und die man im Gefecht sofort erkennt.</p></div>
+      <div><b>6 · Optik &amp; Namen</b><p class="muted">Formensprache, Farben und Klassen-Namen. Spieler sollen eine Flotte auf einen Blick zuordnen können.</p></div>
+    </div>
+    <p class="small muted">Weitere Ideen: <b>Ozeanische Tiefenwesen</b> (Wasser als Panzerung, Druckschilde statt Titan), <b>Psionische Mönche</b> (wenige Schiffe, Gedankenschilde gegen EMP, Fähigkeit „Vorahnung“: erster Treffer pro Gefecht verfehlt), <b>Geister-Zivilisation</b> (halbstoffliche Schiffe: Kinetik 50 % Durchschlag, Laser trifft voll), <b>Rostclans</b> (Schrottflotten: Titan ×1,5, keine Schilde vor Stufe 3, bauen aus Wracks).</p>
+  </div>`;
+}
+
+/* =====================================================================
+   RENDER: VERGLEICH & GEFECHT
+   ===================================================================== */
+function duel(a,b,lance){
+  const hit=hitChance(b);
+  let kin=0;
+  a.weapons.filter(w=>w.t==='kin').forEach(w=>{
+    let e=w.n*shotE(w), res=b.res.kin;
+    if(lance && w.main){ e*=1.5; res=Math.max(0,(b.mag-2))*0.18; }
+    kin+=e*hit*(1-res);
+  });
+  const laser=a.laserW*S.pulse*0.95*(1-b.res.laser);
+  let intercept=0; const g=b.specials.find(x=>x.id==='geleit'&&x.from<=b.lv); if(g) intercept=Math.min(0.75,0.35+0.05*(b.lv-g.from));
+  const spreng=a.sprengE*0.8*(1-intercept);
+  const total=kin+laser+spreng, hp=hpOf(b,S.factor);
+  return {kin,laser,spreng,total,hp,hit,intercept,salvos: total>0?Math.ceil(hp/total):Infinity,
+          emp: a.active.includes('emp') ? 1-b.res.emp : null};
+}
+function radar(a,b){
+  const ax=[
+    {n:'Struktur',f:s=>clamp((Math.log10(hpOf(s,S.factor))-8)/4,0,1),t:s=>fmtE(hpOf(s,S.factor))},
+    {n:'Laser-Res.',f:s=>s.res.laser,t:s=>pct(s.res.laser)},
+    {n:'Kinetik-Res.',f:s=>s.res.kin,t:s=>pct(s.res.kin)},
+    {n:'EMP-Res.',f:s=>s.res.emp,t:s=>pct(s.res.emp)},
+    {n:'Agilität',f:s=>s.agil/10,t:s=>s.agil+'/10'},
+    {n:'Laser',f:s=>s.laserW?clamp((Math.log10(s.laserW)-5)/3.6,0.03,1):0,t:s=>fmtW(s.laserW)},
+    {n:'Salve',f:s=>clamp((Math.log10(s.kinE+s.sprengE+1)-7)/7,0,1),t:s=>fmtE(s.kinE+s.sprengE)},
+  ];
+  const W=420,H=360,cx=W/2,cy=H/2+4,R=128,n=ax.length;
+  const pt=(i,v)=>{ const ang=-Math.PI/2+i*2*Math.PI/n; return [cx+Math.cos(ang)*R*v, cy+Math.sin(ang)*R*v]; };
+  let g='';
+  [.25,.5,.75,1].forEach(r=>{ g+=`<polygon points="${ax.map((_,i)=>pt(i,r).join(',')).join(' ')}" fill="none" stroke="var(--grid)"/>`; });
+  ax.forEach((x,i)=>{ const [x1,y1]=pt(i,1), [lx,ly]=pt(i,1.17);
+    g+=`<line x1="${cx}" y1="${cy}" x2="${x1}" y2="${y1}" stroke="var(--grid)"/>
+        <text x="${lx}" y="${ly+4}" text-anchor="middle" font-size="11.5" fill="var(--muted)">${x.n}</text>`; });
+  [[a,'var(--s-a)'],[b,'var(--s-b)']].forEach(([s,col])=>{
+    g+=`<polygon points="${ax.map((x,i)=>pt(i,x.f(s)).join(',')).join(' ')}" fill="${col}" fill-opacity=".16" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`;
+  });
+  [[a,'var(--s-a)'],[b,'var(--s-b)']].forEach(([s,col])=>{ ax.forEach((x,i)=>{ const [px,py]=pt(i,x.f(s)); g+=`<circle cx="${px}" cy="${py}" r="4" fill="${col}" stroke="var(--panel)" stroke-width="2"/>`; }); });
+  ax.forEach((x,i)=>{ const [px,py]=pt(i,1); const tip=`<b>${x.n}</b><div class="row"><span><span class="dot" style="background:var(--s-a)"></span> A</span><b>${x.t(a)}</b></div><div class="row"><span><span class="dot" style="background:var(--s-b)"></span> B</span><b>${x.t(b)}</b></div>`;
+    g+=`<circle class="hit" cx="${(px+cx)/2}" cy="${(py+cy)/2}" r="${R/2+4}" fill-opacity="0" data-tip="${esc(tip)}" style="pointer-events:none"/>
+        <line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="transparent" stroke-width="26" data-tip="${esc(tip)}" style="cursor:crosshair"/>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:480px;display:block;margin:auto">${g}</svg>`;
+}
+function picker(side){
+  const p=S[side];
+  return `<div class="cmpsel">
+    <select data-pick="${side}:c">${CULTURES.map(c=>`<option value="${c.id}" ${c.id===p.c?'selected':''}>${c.name}</option>`).join('')}</select>
+    <select data-pick="${side}:t">${TYPES.map(t=>`<option value="${t.id}" ${t.id===p.t?'selected':''}>${t.name}</option>`).join('')}</select>
+    <select data-pick="${side}:l">${ERAS.map(e=>`<option value="${e.lv}" ${e.lv===p.l?'selected':''}>Stufe ${e.lv} · ${e.name}</option>`).join('')}</select></div>`;
+}
+function duelBox(a,b,d,label,lanceKey){
+  const segs=[['kin',d.kin],['laser',d.laser],['spreng',d.spreng]].filter(x=>x[1]>0);
+  const canLance=a.active.includes('lanze');
+  return `<div class="panel" style="background:var(--panel2)">
+    <h4>${label}</h4>
+    <div class="bigsalvo num">${isFinite(d.salvos)?nf(d.salvos)+' Salve'+(d.salvos===1?'':'n'):'—'}</div>
+    <div class="small muted">bis die Struktur von ${b.cls} (${fmtE(d.hp)}) gebrochen ist</div>
+    <div class="stack mt">${segs.map(([k,v])=>`<div style="flex:${v};background:${DMG[k].color}" data-tip="${esc(`<b>${DMG[k].name}</b><br>${fmtE(v)} je Salve (${pct(v/d.total)})`)}"></div>`).join('')}</div>
+    ${legend(segs.map(([k])=>({name:DMG[k].name,color:DMG[k].color})))}
+    <table class="mt"><tbody>
+      <tr><td>Kinetik <span class="faint">(Treffer ${pct(d.hit)}, −${pct(b.res.kin)})</span></td><td class="r">${fmtE(d.kin)}</td></tr>
+      <tr><td>Laser <span class="faint">(${S.pulse} s Puls, −${pct(b.res.laser)})</span></td><td class="r">${fmtE(d.laser)}</td></tr>
+      <tr><td>Sprengköpfe <span class="faint">(80 % Treffer${d.intercept?`, ${pct(d.intercept)} abgefangen`:''})</span></td><td class="r">${fmtE(d.spreng)}</td></tr>
+      <tr><td><b>Effektiv je Salve</b></td><td class="r"><b>${fmtE(d.total)}</b></td></tr>
+      ${d.emp!=null?`<tr><td>EMP-Ionenschlag wirkt mit</td><td class="r"><b>${pct(d.emp)}</b></td></tr>`:''}
+    </tbody></table>
+    ${canLance?`<label class="inline mt"><input type="checkbox" data-lance="${lanceKey}" ${S[lanceKey]?'checked':''}> Durchschlag-Lanze einsetzen (+50 %, −2 Magnetstufen)</label>`:''}
+  </div>`;
+}
+function renderCompare(){
+  const a=build(S.A.t,S.A.l,S.A.c), b=build(S.B.t,S.B.l,S.B.c);
+  const ca=C_BY_ID[a.cult], cb=C_BY_ID[b.cult];
+  const ab=duel(a,b,S.lanceA), ba=duel(b,a,S.lanceB);
+  const row=(label,va,vb,fmt,higherBetter=true)=>{ const d=vb-va; const cls=d===0?'':((d>0)===higherBetter?'diffup':'diffdn');
+    return `<tr><td>${label}</td><td class="r">${fmt(va)}</td><td class="r">${fmt(vb)}</td><td class="r ${cls}">${d===0?'=':(d>0?'B ▲':'A ▲')}</td></tr>`; };
+  document.getElementById('tab-compare').innerHTML = `
+  <h2>Vergleich &amp; Gefechtsrechner</h2>
+  <p class="muted">Zwei beliebige Einheiten (Kultur, Typ, Stufe) gegenüberstellen. Der Rechner schätzt den Schaden einer vollen Salve nach Trefferchance und Resistenzen – ohne Feuerrate, Reichweite und Manöver. Er dient zum Ausbalancieren, nicht als fertige Kampfregel.</p>
+  <div class="grid g2 mt">
+    <div class="panel" style="border-top:4px solid var(--s-a)"><h4>Einheit A</h4>${picker('A')}
+      <div class="mt" style="display:flex;gap:12px;align-items:center">${silhouette(a.typeId,{w:120,h:48,fill:ca.color})}<div><b>${a.cls}</b><div class="small muted">${ca.name} · ${a.name} ${a.typeId}.${a.lv}</div></div></div></div>
+    <div class="panel" style="border-top:4px solid var(--s-b)"><h4>Einheit B</h4>${picker('B')}
+      <div class="mt" style="display:flex;gap:12px;align-items:center">${silhouette(b.typeId,{w:120,h:48,fill:cb.color})}<div><b>${b.cls}</b><div class="small muted">${cb.name} · ${b.name} ${b.typeId}.${b.lv}</div></div></div></div>
+  </div>
+  <div class="grid g2 mt">
+    <div class="panel"><h4>Profil</h4>${legend([{name:'A · '+a.cls,color:'var(--s-a)'},{name:'B · '+b.cls,color:'var(--s-b)'}])}${radar(a,b)}
+      <p class="tiny faint">Struktur, Laser und Salve auf logarithmischer Skala normiert.</p></div>
+    <div class="panel"><h4>Werte</h4><table><thead><tr><th></th><th class="r">A</th><th class="r">B</th><th class="r">Vorteil</th></tr></thead><tbody>
+      ${row('Länge',a.len,b.len,v=>nf(v)+' m')}
+      ${row('Titanschild',a.titan,b.titan,v=>nf(v,1)+' m')}
+      ${row('Struktur',hpOf(a,S.factor),hpOf(b,S.factor),fmtE)}
+      ${row('Reflektiv (Stufe)',a.refl,b.refl,v=>v)}
+      ${row('Magnetschild (Stufe)',a.mag,b.mag,v=>v)}
+      ${row('EMP-Schutz (Stufe)',a.emp,b.emp,v=>v)}
+      ${row('Agilität',a.agil,b.agil,v=>v)}
+      ${row('Kinetik je Salve',a.kinE,b.kinE,fmtE)}
+      ${row('Sprengköpfe je Salve',a.sprengE,b.sprengE,fmtE)}
+      ${row('Laserleistung',a.laserW,b.laserW,fmtW)}
+      ${row('Wird getroffen (Kinetik)',hitChance(a),hitChance(b),pct,false)}
+    </tbody></table>
+    <div class="mt small"><b>Aktive Fähigkeiten</b><br>A: ${a.active.map(x=>S_BY_ID[x].name).join(', ')||'–'}<br>B: ${b.active.map(x=>S_BY_ID[x].name).join(', ')||'–'}</div></div>
+  </div>
+  <div class="panel mt">
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+      <h4 style="margin:0">Gefecht: eine Salve</h4>
+      <div style="display:flex;gap:14px;flex-wrap:wrap">
+        <label class="inline">Laser-Pulsdauer (s) <input type="number" min="1" max="600" id="pulseIn" value="${S.pulse}" style="width:76px"></label>
+        <label class="inline">Struktur-Faktor (MJ je m Titan × m Länge) <input type="number" min="0.1" step="0.1" id="factorIn" value="${S.factor}" style="width:76px"></label>
+      </div>
+    </div>
+    <div class="duel mt">${duelBox(a,b,ab,'A feuert auf B','lanceA')}${duelBox(b,a,ba,'B feuert auf A','lanceB')}</div>
+  </div>`;
+}
+
+/* =====================================================================
+   RENDER: REGELN & EXPORT
+   ===================================================================== */
+function renderRules(){
+  const lv=[0,1,2,3,4,5];
+  document.getElementById('tab-rules').innerHTML = `
+  <div class="grid g2">
+    <div class="panel"><h2>Resistenz-Tabelle</h2>
+      <table><thead><tr><th>Stufe</th><th class="r">Reflektivlaser-Abwehr<br><span class="faint">vs. Laser</span></th><th class="r">Magnetschild<br><span class="faint">vs. Kinetik</span></th><th class="r">EMP-Schutz<br><span class="faint">Resist-Chance</span></th></tr></thead>
+      <tbody>${lv.map(l=>`<tr><td>${l===0?'keine':'Stufe '+l}</td><td class="r">${l*18} %</td><td class="r">${l*18} %</td><td class="r">${l*20} %${l===5?' (immun)':''}</td></tr>`).join('')}</tbody></table>
+      <p class="small muted mt">Reflektiv und Magnetschild reduzieren den Schaden um 18 % je Stufe (max. 90 %). EMP-Schutz ist eine Würfelchance von 20 % je Stufe, einem EMP-Effekt komplett zu widerstehen.</p>
+    </div>
+    <div class="panel"><h2>Schadenstypen</h2>
+      <table><thead><tr><th>Typ</th><th>Quelle</th><th>Gekontert durch</th></tr></thead><tbody>
+        <tr><td><span class="dot" style="background:var(--s-kin)"></span> Kinetisch</td><td>Automatikgeschütze, Kanonen, Türme, Railguns</td><td>Magnetschild, Agilität (Trefferchance)</td></tr>
+        <tr><td><span class="dot" style="background:var(--s-laser)"></span> Laser</td><td>Laserbänke (trifft fast immer, 95 %)</td><td>Reflektivlaser-Abwehr</td></tr>
+        <tr><td><span class="dot" style="background:var(--s-spreng)"></span> Sprengkopf</td><td>Torpedos, Raketensilos</td><td>Abfanggitter (Geleitschirm), Titan</td></tr>
+        <tr><td><span class="dot" style="background:var(--s-emp)"></span> EMP</td><td>EMP-Ionenschlag (Spezialfähigkeit)</td><td>EMP-Schutz</td></tr>
+      </tbody></table>
+      <p class="small muted mt">Sprengköpfe ignorieren den Magnetschild (eigener Antrieb), können aber abgefangen werden. So bekommen Fregatten eine klare Rolle.</p>
+    </div>
+  </div>
+  <div class="panel mt"><h2>Formeln</h2>
+    <div class="grid g2 small">
+      <div><b>Projektilenergie</b><p class="muted">Projektil = Stahlzylinder (7.850 kg/m³), Länge = 2 × Kaliber.<br>Masse m = ρ · π/4 · d² · 2d &nbsp;·&nbsp; Energie E = ½ · m · v²<br>Beispiel: 50 cm bei 2,5 km/s → ${nf(projMass(50))} kg → ${fmtE(shotE({cal:50,v:2.5}))}.</p></div>
+      <div><b>Struktur (Lebenspunkte)</b><p class="muted">Struktur = Titan (m) × Länge (m) × Faktor (Standard 2 MJ).<br>Jäger 5.1: 2 × 35 × 2 MJ = 140 MJ · Giant 7.5: 60 × 2.000 × 2 MJ = 240 GJ.</p></div>
+      <div><b>Kinetische Trefferchance</b><p class="muted">Treffer = L / (L + 100) × (1 − 0,04 × Agilität) des Ziels.<br>Jäger (35 m, Agil. 10): ${pct(hitChance({len:35,agil:10}))} · Giant (2 km, Agil. 1): ${pct(hitChance({len:2000,agil:1}))}.</p></div>
+      <div><b>Schaden je Salve</b><p class="muted">Kinetik × Treffer × (1 − Magnet-Res.) + Laserleistung × Pulsdauer × 0,95 × (1 − Reflektiv-Res.) + Sprengköpfe × 0,8 × (1 − Abfangquote).</p></div>
+    </div>
+    <p class="small muted">Designhinweis: Weil Stufe-5-Schilde 90 % ablenken, braucht das Endgame Panzerbrecher (Durchschlag-Lanze), Kontrolle (EMP, Anker) und Sprengköpfe. Das hält auch späte Gefechte taktisch.</p>
+  </div>
+  <div class="panel mt"><h2>Export für das Spiel</h2>
+    <p class="muted">Alle Basisdaten als JSON – direkt in Python ladbar. „Mit Kultur“ exportiert alle 35 Einheiten mit angewendeten Modifikatoren der aktiven Kultur.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn pri" data-dl="base">Basisdaten herunterladen (JSON)</button>
+      <button class="btn" data-dl="cult">Alle Einheiten mit Kultur „${cult().name}“ (JSON)</button>
+      <button class="btn" data-dl="all">Alle Kulturen × Typen × Stufen (JSON)</button>
+    </div>
+    <div class="grid g2 mt">
+      <div><h4>Vorlage für eine neue Einheit</h4><pre><code>{
+  "typeId": 1,            // 1 Zerstörer … 7 Giant
+  "lv": 3,                // Zeitstufe 1–5
+  "cult": "krag",         // Kultur-ID
+  "titan": 12.6,          // Meter
+  "refl": 2, "mag": 3, "emp": 2,   // Stufen 0–5
+  "agil": 4,              // 1–10
+  "weapons": [
+    {"n": 36, "name": "Automatikgeschütze", "t": "kin", "v": 1.2, "cal": 12},
+    {"n": 14, "name": "Laserbänke", "t": "laser", "kw": 150},
+    {"n": 6, "name": "Torpedorohre", "t": "spreng", "mj": 200}
+  ],
+  "specials": [{"id": "lanze", "from": 1}]
+}</code></pre></div>
+      <div><h4>Laden in Python</h4><pre><code>import json
+from dataclasses import dataclass
+
+@dataclass
+class Unit:
+    typeId: int; lv: int; cult: str
+    titan: float; refl: int; mag: int; emp: int
+    agil: int; weapons: list; specials: list
+
+    def resist(self, dmg: str) -> float:
+        return {"laser": self.refl * .18,
+                "kin":   self.mag  * .18,
+                "emp":   min(1, self.emp * .2)}.get(dmg, 0)
+
+with open("flotte_alle.json", encoding="utf-8") as f:
+    data = json.load(f)
+keys = Unit.__dataclass_fields__
+units = [Unit(**{k: u[k] for k in keys}) for u in data["units"]]</code></pre></div>
+    </div>
+  </div>`;
+}
+
+/* =====================================================================
+   EXPORT
+   ===================================================================== */
+function unitJSON(s){
+  return {typeId:s.typeId, type:s.name, cls:s.cls, lv:s.lv, era:ERAS[s.lv-1].name, cult:s.cult, len:s.len,
+    titan:s.titan, refl:s.refl, mag:s.mag, emp:s.emp, agil:s.agil, crew:s.crew,
+    weapons:s.weapons.map(({main,...w})=>w), hangar:s.hangar, specials:s.specials,
+    derived:{kinE_J:Math.round(s.kinE), sprengE_J:Math.round(s.sprengE), laser_W:Math.round(s.laserW), res:s.res}};
+}
+function download(name,obj){
+  const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500); toast('Download gestartet: '+name);
+}
+function copyText(txt){
+  const done=()=>toast('In die Zwischenablage kopiert');
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done,()=>fallback()); } else fallback();
+  function fallback(){ const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');done();}catch(e){} ta.remove(); }
+}
+function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(()=>el.style.display='none',1800); }
+
+/* =====================================================================
+   STEUERUNG
+   ===================================================================== */
+const RENDER={overview:renderOverview, ships:renderShips, matrix:renderMatrix, specials:renderSpecials, cultures:renderCultures, compare:renderCompare, rules:renderRules};
+function render(){
+  document.documentElement.style.setProperty('--accent', cult().color);
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
+  document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+S.tab));
+  RENDER[S.tab]();
+  document.getElementById('cultSel').value=S.cult;
+  save();
+}
+function go(tab){ S.tab=tab; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+document.getElementById('cultSel').innerHTML=CULTURES.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+document.getElementById('cultSel').addEventListener('change',e=>{ S.cult=e.target.value; render(); });
+document.getElementById('nav').addEventListener('click',e=>{ const b=e.target.closest('button[data-tab]'); if(b) go(b.dataset.tab); });
+
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-goto],[data-type],[data-lv],[data-size],[data-open],[data-cult],[data-copy],[data-cmp],[data-dl]');
+  if(!el) return;
+  const d=el.dataset;
+  if(d.goto){ S.type=+d.goto; go('ships'); }
+  else if(d.type){ S.type=+d.type; render(); }
+  else if(d.lv){ S.lv=+d.lv; render(); }
+  else if(d.size){ S.sizeLog=d.size==='log'; render(); }
+  else if(d.open){ const [t,l]=d.open.split(':'); S.type=+t; S.lv=+l; hideTip(); go('ships'); }
+  else if(d.cult){ S.cult=d.cult; render(); }
+  else if(d.copy){ copyText(JSON.stringify(unitJSON(build(S.type,S.lv,S.cult)),null,2)); }
+  else if(d.cmp){ S[d.cmp]={c:S.cult,t:S.type,l:S.lv}; go('compare'); }
+  else if(d.dl){
+    if(d.dl==='base') download('flotte_basis.json',{version:1, eras:ERAS, types:TYPES, specials:SPECIALS, cultures:CULTURES, rules:{reflPerLevel:.18, magPerLevel:.18, empPerLevel:.2, structureFactorMJ:S.factor}});
+    if(d.dl==='cult') download(`flotte_${S.cult}.json`,{version:1, cult:S.cult, units:TYPES.flatMap(t=>[1,2,3,4,5].map(l=>unitJSON(build(t.id,l,S.cult))))});
+    if(d.dl==='all') download('flotte_alle.json',{version:1, units:CULTURES.flatMap(c=>TYPES.flatMap(t=>[1,2,3,4,5].map(l=>unitJSON(build(t.id,l,c.id)))))});
+  }
+});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.id==='metricSel'){ S.metric=el.value; render(); }
+  else if(el.dataset.pick){ const [side,k]=el.dataset.pick.split(':'); S[side]={...S[side],[k]:k==='c'?el.value:+el.value}; render(); }
+  else if(el.dataset.lance){ S[el.dataset.lance]=el.checked; render(); }
+  else if(el.id==='pulseIn'){ S.pulse=clamp(+el.value||30,1,600); render(); }
+  else if(el.id==='factorIn'){ S.factor=Math.max(0.1,+el.value||2); render(); }
+});
+document.addEventListener('keydown',e=>{
+  if(S.tab!=='ships'||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)) return;
+  if(e.key==='ArrowRight'&&S.lv<5){S.lv++;render();} if(e.key==='ArrowLeft'&&S.lv>1){S.lv--;render();}
+  if(e.key==='ArrowDown'&&S.type<7){S.type++;render();e.preventDefault();} if(e.key==='ArrowUp'&&S.type>1){S.type--;render();e.preventDefault();}
+});
+
+/* Tooltip */
+const tip=document.getElementById('tip');
+function hideTip(){ tip.style.display='none'; }
+document.addEventListener('mouseover',e=>{ const t=e.target.closest('[data-tip]'); if(!t){hideTip();return;} tip.innerHTML=t.getAttribute('data-tip'); tip.style.display='block'; });
+document.addEventListener('mousemove',e=>{ if(tip.style.display!=='block') return;
+  const r=tip.getBoundingClientRect(); let x=e.clientX+14, y=e.clientY+14;
+  if(x+r.width>innerWidth-8) x=e.clientX-r.width-14; if(y+r.height>innerHeight-8) y=e.clientY-r.height-14;
+  tip.style.left=x+'px'; tip.style.top=y+'px'; });
+document.addEventListener('mouseleave',hideTip);
+
+render();
+</script>
+</body>
+</html>
