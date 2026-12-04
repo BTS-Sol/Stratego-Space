@@ -1206,19 +1206,54 @@ python main.py          # oder Doppelklick auf start.bat</code></pre>
     <p class="muted small">Pakete: <code>pygame</code> (Fenster, Eingabe, Ton), <code>moderngl</code> (OpenGL-3.3-Grafik), <code>numpy</code>;
     optional <code>scipy</code> für schnellere Nachbarsuche in großen Schlachten. Grafiken und Töne werden beim Start erzeugt – es gibt keine Bild- oder Tondateien.</p>`},
   {id:'menu', title:'Hauptmenü', html:`
-    <p>Im Hintergrund läuft ein <b>Schaukampf</b> zweier zufälliger Kulturen; die Kamera kreist langsam um das Geschehen.
+    <p>Im Hintergrund läuft ein <b>Schaukampf</b> zweier zufälliger Kulturen, gefilmt vom <a href="#simulator/kampfflug">Kampfflug</a>.
     Ist eine Seite besiegt, beginnt sofort ein neuer.</p>
     <table><tbody>
       <tr><td><b>Feldschlacht</b></td><td>Zwei Flotten, gleiches Budget – <a href="#feldschlacht">Details</a></td></tr>
       <tr><td><b>Sandbox</b></td><td>Freies Experimentierfeld – <a href="#sandbox">Details</a></td></tr>
       <tr><td><b>Werft</b></td><td>Modellbetrachter mit Datenblatt – <a href="#werft">Details</a></td></tr>
       <tr><td><b>Flotten-Kodex</b></td><td>öffnet dieses Wiki im Browser</td></tr>
-      <tr><td><b>Einstellungen</b></td><td>Schriftgröße, Oberflächen-Stil (Klassisch, Chronik, Gefechtsstand), Lautstärke, FPS-Anzeige, Vollbild</td></tr>
+      <tr><td><b>Einstellungen</b></td><td>Schriftgröße, Oberflächen-Stil (Klassisch, Chronik, Gefechtsstand), Lautstärke, Hörweite, FPS-Anzeige, Vollbild (auch ${kbd('F11')} / ${kbd('Alt+Enter')})</td></tr>
     </tbody></table>`},
   {id:'look', title:'Wie die Kulturen aussehen', html:`
     <p>Jedes Schiff wird aus Grundkörpern prozedural gebaut, in echter Länge (Jäger 35 m bis Giant 2 km). Jede Kultur hat eine eigene Formensprache:</p>
     <div class="grid g2">${CULTURES.map(c=>`<div class="stat" style="border-left:4px solid ${c.color}"><div class="v" style="font-size:16px;color:${c.color}">${c.name}</div><div class="small">${SIM_LOOK[c.id]}</div></div>`).join('')}</div>
     <p class="small muted mt">Teamfarben (Rot, Blau, Grün, Gelb) erscheinen als Lackierung auf jedem Rumpf; Triebwerke leuchten in der Farbe der Kultur. Beschädigte Schiffe bekommen Rußflecken und glühende Risse, getroffene Schiffe blitzen auf.</p>`},
+  {id:'kampfflug', title:'Kampfflug – die Schlacht als Film', html:`
+    <p>${kbd('K')} oder der Knopf <b>Kampfflug</b> oben links übergibt die Kamera einem Regisseur, der selbstständig durch die Schlacht fliegt –
+    in Feldschlacht und Sandbox, jederzeit. Kinobalken oben und unten zeigen die laufende Einstellung; ${kbd('K')} oder ${kbd('Esc')} beendet ihn.
+    Pause und Zeitraffer bleiben bedienbar.</p>
+    <table><tbody>
+      <tr><td><b>Gefecht</b></td><td>langsamer Kreis um den dichtesten Kampf – auch von unten</td></tr>
+      <tr><td><b>Verfolgung</b></td><td>hinter einem Großschiff her, über die Schulter auf sein Ziel</td></tr>
+      <tr><td><b>Jägerangriff</b></td><td>dicht hinter einem Jäger im Angriffsflug</td></tr>
+      <tr><td><b>Torpedo</b></td><td>einem Torpedo oder einer Rakete hinterher bis zum Einschlag</td></tr>
+      <tr><td><b>Vorbeiflug</b></td><td>an der Flanke eines Trägers oder Giants entlang</td></tr>
+      <tr><td><b>Durchflug</b></td><td>gerade Fahrt mitten durch das Getümmel</td></tr>
+      <tr><td><b>Überblick</b></td><td>die ganze Schlacht aus der Ferne</td></tr>
+      <tr><td><b>Ereignis</b></td><td>harter Schnitt zu Abschüssen großer Schiffe, EMP-Schlägen und Mikrosprüngen</td></tr>
+    </tbody></table>
+    <p class="small muted mt">Weite Sprünge werden mit kurzer Blende geschnitten, kurze geflogen. Endet die Schlacht, erscheint die Auswertung über dem laufenden Film.</p>`},
+  {id:'ton', title:'Ton & Hörweite', html:`
+    <p>Wie in Stratego hört man, was in der Nähe des <b>Blickpunkts der Kamera</b> passiert. Der Hörer sitzt im Fokus, angehoben um gut die Hälfte des Zooms:
+    Wer heranzoomt, steht mitten im Gefecht; wer wegzoomt oder woanders hinschaut, hört es leiser. Ab 800 m Abstand wird es leiser,
+    ferne Ereignisse klingen über eigene, stark gedämpfte Fassungen, ganz ferne verstummen. Darunter liegt ein <b>Grollen der Schlacht</b>,
+    das mit dem Kampfgeschehen in Hörweite anschwillt.</p>
+    <ul class="clean">
+      <li>Maschinengeschütze feuern <b>dumpfe Salven</b> aus 3–5 tiefen Schüssen statt heller Knalle.</li>
+      <li>Jeder Klang hat mehrere Varianten, die nie zweimal hintereinander kommen; ein Begrenzer verhindert Übersteuern bei Massenfeuer.</li>
+      <li>Die <b>Hörweite</b> in den Einstellungen verschiebt die Grenze (halb bis doppelt so weit).</li>
+    </ul>`},
+  {id:'schilde', title:'Sichtbare Schildsysteme', html:`
+    <p>Jedes Großschiff trägt eine <b>Schildhülle</b>, ein Ellipsoid um den Rumpf, gefärbt nach seinen Systemen:</p>
+    <table><tbody>
+      <tr><td style="color:#ffc75a"><b>Reflexpanzer</b></td><td>golden, mit Wabenmuster – lenkt Laser ab</td></tr>
+      <tr><td style="color:#5aa6ff"><b>Magnetfeld</b></td><td>blau, mit wandernden Feldlinien – lenkt Geschosse ab</td></tr>
+      <tr><td style="color:#bf73ff"><b>EMP-Schirm</b></td><td>violett – leuchtet auf, wenn er einen Ionenschlag abwehrt</td></tr>
+    </tbody></table>
+    <p>Die Hülle ist in Ruhe nur ein Hauch, bei <b>ausgewählten</b> Schiffen und mit Energie auf <b>Schutz</b> deutlich sichtbar.
+    Jeder abgelenkte Treffer lässt sie an der Einschlagstelle aufleuchten, mit Kräuselringen. Gelähmte Schiffe (EMP) flackern rot: Ihre Schilde wirken nur halb.
+    Das Datenblatt zeigt die drei Systeme als farbige Balken in denselben Farben.</p>`},
   {id:'scale', title:'Maßstab & Darstellung', html:`
     <ul class="clean">
       <li>Alle Längen und Geschwindigkeiten sind echte Meter und Meter pro Sekunde. Eine Feldschlacht spielt auf 20–30 km.</li>
@@ -1265,6 +1300,7 @@ WIKI.feldschlacht = () => { const c=cult(); return {kicker:'Spielmodus', title:'
       <li>${kbd('Umschalt')} + rechte Maustaste gedrückt halten und die Maus hoch/runter bewegen: <b>Höhe</b> festlegen.</li>
       <li><b>Neu aufstellen</b> ordnet alles wieder automatisch; <b>Leeren</b> verkauft die ganze Flotte.</li>
       <li>Die gegnerische Flotte ist schon zu sehen – du kannst auf ihre Aufstellung reagieren.</li>
+      <li>Gewählte Großschiffe zeigen die <a href="#mechanik/doktrin">Doktrin-Leiste</a>: Energie, Feuerart, Zielwahl und Hangar-Startfolge schon vor dem Gefecht festlegen. Die Revanche übernimmt sie.</li>
     </ul>`},
   {id:'gefecht', title:'4 · Gefecht', html:`
     <p>Mit <b>Gefecht beginnen</b> startet die Simulation. Ohne Befehl jagen deine Schiffe selbstständig (<i>freie Jagd</i>) nach ihrer
@@ -1342,6 +1378,8 @@ WIKI.steuerung = () => ({kicker:'Spiel', title:'Steuerung', intro:`
       <tr><td>Mausrad, ${kbd('+')} / ${kbd('−')}</td><td>Zoom (25 m bis 90 km)</td></tr>
       <tr><td>Doppelklick auf ein Schiff</td><td>Kamera folgt dem Schiff (endet beim Schieben)</td></tr>
       <tr><td>${kbd('C')}</td><td>Kamera auf die Auswahl</td></tr>
+      <tr><td>${kbd('K')}</td><td><a href="#simulator/kampfflug">Kampfflug</a>: die Kamera fliegt selbst durch die Schlacht (${kbd('K')} / ${kbd('Esc')} beendet)</td></tr>
+      <tr><td>${kbd('F11')} / ${kbd('Alt+Enter')}</td><td>Vollbild ein/aus</td></tr>
     </tbody></table>`},
   {id:'auswahl', title:'Auswählen', html:`
     <table><tbody>
@@ -1361,6 +1399,7 @@ WIKI.steuerung = () => ({kicker:'Spiel', title:'Steuerung', intro:`
       <tr><td>${kbd('H')} Halt</td><td>stoppen und Position halten; Waffen feuern weiter</td></tr>
       <tr><td>${kbd('G')} Frei</td><td>freie Jagd nach Schiffsrolle (Standard)</td></tr>
       <tr><td>${kbd('L')} Linien</td><td>Befehlslinien ein/aus</td></tr>
+      <tr><td>Doktrin-Leiste</td><td>über der Befehlsleiste, sobald Großschiffe gewählt sind: Energie · Feuer · Ziele · Hangar – <a href="#mechanik/doktrin">Wirkung</a></td></tr>
     </tbody></table>
     <p class="note mt">Schiffe fliegen echte 3D-Bahnen: Für einen höher gelegenen Punkt heben sie den Bug und steigen, statt senkrecht zu „schweben“. Großschiffe drehen erst, dann beschleunigen sie.</p>`},
   {id:'zeit', title:'Zeit', html:`
@@ -1386,7 +1425,7 @@ WIKI.mechanik = () => { const c=cult(); return {kicker:'Spiel', title:'Gefechtsm
     <table><tbody>
       <tr><td><b>Frontkanonen-Schiffe</b><br><span class="small muted">Zerstörer, Korvette</span></td><td>richten den Bug auf das Ziel und halten 85 % ihrer Gefechtsdistanz – die Hauptkanone feuert nur in einem engen Kegel nach vorn.</td></tr>
       <tr><td><b>Breitseiten-Schiffe</b><br><span class="small muted">Fregatte, Kreuzer</span></td><td>umkreisen das Ziel auf einer <b>eigenen, schräg im Raum liegenden Bahn</b> und drehen ihm die Breitseite zu. Jedes Schiff hat eine andere Bahnachse – Angriffe kommen von oben, unten und von der Seite.</td></tr>
-      <tr><td><b>Träger</b></td><td>bleiben auf 9 km Abstand und starten alle 1,6 s ein Schiff aus dem Hangar: erst die Jäger, dann die Korvetten.</td></tr>
+      <tr><td><b>Träger</b></td><td>bleiben auf 9 km Abstand und starten alle 1,6 s ein Schiff aus dem Hangar (Korvetten brauchen 60 % länger) – in der Reihenfolge ihrer <a href="#mechanik/doktrin">Hangar-Doktrin</a>, standardmäßig erst die Jäger.</td></tr>
       <tr><td><b>Giant</b></td><td>hält 8 km Abstand, richtet die Spinal-Railgun aus, startet alle 1,1 s Hangarschiffe.</td></tr>
       <tr><td><b>Jäger</b></td><td>fliegen <b>Angriffsschleifen in alle Richtungen</b>: Anflug auf die vorausberechnete Position, Durchflug unter 380 m, Abflug 1,3 km in eine zufällige Raumrichtung, Wende, neuer Anflug. Ohne Ziel kreisen sie um ihr Mutterschiff.</td></tr>
     </tbody></table>
@@ -1401,8 +1440,13 @@ WIKI.mechanik = () => { const c=cult(); return {kicker:'Spiel', title:'Gefechtsm
       <tr><td>Bugkanone (Korvette)</td><td class="r">5 km</td><td>±18° vorn</td><td class="r">je Rohr 1</td><td class="r">0,1</td><td></td></tr>
       <tr><td>Turm-/Batteriegeschütze</td><td class="r">6,5 km</td><td>rundum</td><td class="r">bis 12</td><td class="r">0,4</td><td>Abwehrtürme der Träger: 4 km</td></tr>
       <tr><td>Laserbänke</td><td class="r">4,5 km</td><td>rundum</td><td class="r">5</td><td class="r">–</td><td>Strahl ohne Flugzeit, trifft zu 95 %</td></tr>
-      <tr><td>Torpedos / Raketen</td><td class="r">12 km</td><td>rundum</td><td class="r">bis 8</td><td class="r">–</td><td>zielsuchend, 250 → 900 m/s, ignorieren Magnetschilde</td></tr>
+      <tr><td>Torpedos</td><td class="r">12 km</td><td>rundum</td><td class="r">bis 8</td><td class="r">–</td><td>zielsuchend, Start 550 m/s, +800 m/s², bis 2,2 km/s; ignorieren Magnetschilde</td></tr>
+      <tr><td>Raketen</td><td class="r">12 km</td><td>rundum</td><td class="r">bis 8</td><td class="r">–</td><td>leichter und schneller: Start 800 m/s, +1.400 m/s², bis 3,2 km/s</td></tr>
     </tbody></table>
+    <p class="mt"><b>Batterie oder Rollfeuer.</b> Laserbänke und Turmbatterien feuern standardmäßig als <b>Batterie</b>: Alle Rohre der Bank lösen kurz
+    nacheinander aus (gestaffelte Salve), danach folgt eine lange Nachladepause. Je Runde gehen genauso viele Schüsse hinaus wie im Rollfeuer – nur gebündelt.
+    Die Staffelung ist kulturtypisch: Kraggar 0,045 s (fast eine einzige Breitseite), Ixari 0,07 s, Konvergenz 0,08 s, Terraner 0,09 s, Aurel 0,12 s,
+    Vael 0,15 s (rollendes Lichtgewitter). Im <b>Rollfeuer</b> feuert jedes Rohr für sich – gleichmäßiger Beschuss. Das Datenblatt markiert Batteriegruppen mit „Salve“.</p>
     <p class="small muted mt">Kinetische Geschosse fliegen sichtbar mit ihrer echten Mündungsgeschwindigkeit und treffen erst bei Ankunft (Vorhalt auf die Zielbewegung). Fehlschüsse fliegen am Ziel vorbei weiter.</p>`},
   {id:'treffer', title:'Trefferchance', html:`
     <pre><code>Treffer = L / (L + 100) × (1 − 0,045 × Wendigkeit × (1 − Nachführung)) × (1 − 0,45 × Entfernung / Reichweite)
@@ -1429,7 +1473,7 @@ Schaden   = SP × (1 − 18 % × Magnetstufe)   bzw. × (1 − 18 % × Reflexstu
     <table><thead><tr><th>Fähigkeit</th><th>Auslöser</th><th>Wirkung</th><th class="r">Abklingzeit</th></tr></thead><tbody>
       <tr><td>Durchschlag-Lanze</td><td>Hauptkanone feuert auf ein Ziel ab 100 m</td><td>+50 % Schaden, ignoriert 2 Magnetstufen</td><td class="r">30 s</td></tr>
       <tr><td>Enterkommando</td><td>Gegner unter 25 % Struktur in 900 m (kein Giant)</td><td>40 % Chance (gegen Jäger/Korvetten 60 %): Schiff wechselt die Seite</td><td class="r">50 s</td></tr>
-      <tr><td>EMP-Ionenschlag</td><td>Ziel näher als 3,2 km</td><td>Kegel nach vorn (Giant: rundum); getroffene Schiffe 6 s gelähmt – keine Bewegung, keine Laser. EMP-Schutz würfelt dagegen</td><td class="r">30 s</td></tr>
+      <tr><td>EMP-Ionenschlag</td><td>Ziel näher als 3,2 km</td><td>1 s Aufladen (Energiewirbel), dann Entladung als Kugelwelle mit Blitzen zu jedem Opfer. Kegel nach vorn (Giant: rundum); getroffene Schiffe 6 s gelähmt – keine Bewegung, keine Laser, <b>Schilde nur halb</b>. EMP-Schutz würfelt dagegen</td><td class="r">30 s</td></tr>
       <tr><td>Geleitschirm</td><td>Torpedo trifft Verbündeten in 2,6 km</td><td>fängt 35 % + 5 % je Stufe über der Freischaltung ab (max. 75 %)</td><td class="r">–</td></tr>
       <tr><td>Kommando-Netz</td><td>Verbündete in 4,5 km</td><td>+10 % Treffer; deckt Getarnte in 3,5 km auf</td><td class="r">–</td></tr>
       <tr><td>Gravitationsanker</td><td>Ziel in 6,5 km, nicht größer (Giant: jedes), kein Jäger</td><td>8 s festgehalten: keine Bewegung, kein Sprung (violetter Strahl)</td><td class="r">40 s</td></tr>
@@ -1438,6 +1482,25 @@ Schaden   = SP × (1 − 18 % × Magnetstufe)   bzw. × (1 − 18 % × Reflexstu
       <tr><td>Phasenschleier</td><td>6 s ohne zu feuern</td><td>unsichtbar; erster Schuss +50 %; nach dem Schuss 12 s sichtbar</td><td class="r">12 s</td></tr>
       <tr><td>Schwarm-Protokoll</td><td>weitere eigene Jäger in 1,5 km</td><td>+5 % Schaden je Jäger, max. +30 %</td><td class="r">–</td></tr>
     </tbody></table>`},
+  {id:'doktrin', title:'Doktrin der Großschiffe', html:`
+    <p>Jedes Schiff außer Jägern hat eine einstellbare Doktrin. Sie gilt je Schiff; bei gemischter Auswahl ist kein Knopf hervorgehoben.</p>
+    <table><thead><tr><th>Einstellung</th><th>Wahl</th><th>Wirkung</th></tr></thead><tbody>
+      <tr><td rowspan="4"><b>Energie</b><br><span class="small muted">worauf die Energie geht</span></td><td>Ausgewogen</td><td>Grundwerte</td></tr>
+      <tr><td>Waffen</td><td>Nachladen 20 % schneller · Tempo und Drehrate −15 % · +10 % erlittener Schaden</td></tr>
+      <tr><td>Schutz</td><td>−20 % erlittener Schaden, Schildhülle verstärkt sichtbar · Nachladen +15 % · Tempo −10 %</td></tr>
+      <tr><td>Antrieb</td><td>Tempo und Drehrate +30 % · Nachladen +15 % · +5 % erlittener Schaden</td></tr>
+      <tr><td rowspan="2"><b>Feuer</b></td><td>Batterie</td><td>Laserbänke und Turmbatterien feuern gestaffelte Salven mit langer Nachladepause (Standard)</td></tr>
+      <tr><td>Rollfeuer</td><td>jedes Rohr feuert für sich</td></tr>
+      <tr><td rowspan="4"><b>Ziele</b></td><td>Frei</td><td>nach Schiffsart und Entfernung (Standard)</td></tr>
+      <tr><td>Großschiffe</td><td>Ziele ab 200 m stark bevorzugt; auch die Laser bleiben auf dem Hauptziel</td></tr>
+      <tr><td>Kleinschiffe</td><td>Jäger und Korvetten zuerst</td></tr>
+      <tr><td>Angeschlagene</td><td>beschädigte Gegner bevorzugt – erledigen statt verteilen</td></tr>
+      <tr><td rowspan="4"><b>Hangar</b><br><span class="small muted">nur Träger &amp; Giants</span></td><td>Jäger zuerst</td><td>erst alle Jäger, dann Korvetten (Standard)</td></tr>
+      <tr><td>Korvetten zuerst</td><td>erst die Korvetten, dann Jäger</td></tr>
+      <tr><td>Gemischt</td><td>zufällig im Verhältnis des Bestands</td></tr>
+      <tr><td>Halten</td><td>nichts starten, bis eine andere Startfolge gewählt wird</td></tr>
+    </tbody></table>
+    <p class="small muted mt">Die KI fliegt mit der Standard-Doktrin.</p>`},
   {id:'signaturen', title:'Kultur-Signaturen im Simulator', html:`
     <table><tbody>
     ${CULTURES.map(k=>`<tr><td style="color:${k.color}"><b>${k.name}</b></td><td><b>${k.signature.name}</b> – ${SIM_SIG[k.id]}</td></tr>`).join('')}
