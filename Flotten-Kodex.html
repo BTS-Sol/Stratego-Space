@@ -262,6 +262,9 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding:30px}
 .pn-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
 .pn-ver{font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .pn-name{font-size:19px;font-weight:700}
+.hotfix{margin-top:16px;border:1px dashed var(--axis);border-radius:9px;padding:10px 14px;background:#0f1522}
+.hotfix .hf-h{font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:#fbb315}
+.hotfix .pgrp:first-of-type{margin-top:6px}
 .pn-cur{font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:#04130a;background:#3ddc84;border-radius:5px;padding:2px 7px}
 </style>
 </head>
@@ -1840,7 +1843,7 @@ function searchIndex(){
   TYPES.forEach(t=>out.push({tab:'ships', type:t.id, title:'Schiffstyp › '+t.name, text:t.short+' '+t.role+' '+CULTURES.map(c=>c.classes[t.id]).join(' ')}));
   SPECIALS.forEach(sp=>out.push({tab:'specials', title:'Fähigkeit › '+sp.name, text:strip(sp.effect||'')}));
   CULTURES.forEach(c=>out.push({tab:'cultures', cult:c.id, title:'Kultur › '+c.name, text:c.race+' '+c.signature.name+' '+strip(c.lore)}));
-  CHANGELOG.forEach(p=>out.push({tab:'patchnotes', anchor:patchId(p), title:'Patch '+p.v+' › '+p.name, text:p.kind+' '+strip(p.lead+' '+p.groups.map(g=>g[1].join(' ')).join(' '))}));
+  CHANGELOG.forEach(p=>out.push({tab:'patchnotes', anchor:patchId(p), title:'Patch '+p.v+' › '+p.name, text:p.kind+' '+strip(p.lead+' '+p.groups.concat(...(p.hotfixes||[]).map(h=>h.groups)).map(g=>g[1].join(' ')).join(' '))+((p.hotfixes||[]).length?' Hotfix':'')}));
   return out;
 }
 function runSearch(q){
@@ -1890,13 +1893,7 @@ const PATCH_GROUPS = {
   'Wiki':       {color:'#9887ef'},
 };
 const CHANGELOG = [
-  {v:'1.01', date:'2026-12-07', name:'Funkstille', kind:'Hotfix',
-   lead:'Ein schneller Fix für einen Absturz, den das große Update 1.0 mitgebracht hat.',
-   groups:[
-    ['Behoben', ['Das Spiel stürzte ab, sobald eine Rassenfähigkeit zum ersten Mal zu hören war: Ihr Klang fehlte in der Stimmenverwaltung des Raumklangs.']],
-    ['Verbessert', ['Beim Start wird geprüft, ob jede Klangart vollständig eingerichtet ist – solche Fehler fallen künftig sofort auf statt mitten in der Schlacht.']],
-   ]},
-  {v:'1.0', date:'2026-12-06', name:'Kommandobrücke', kind:'Großes Update',
+  {v:'1.01', date:'2026-12-06', name:'Kommandobrücke', kind:'Großes Update',
    lead:'Jede Kultur bekommt ihren eigenen Flottenbefehl, die Kamera lernt das Filmen, und jede Schlacht lässt sich bis auf den letzten Schadenspunkt auswerten.',
    hl:['Rassenfähigkeiten: sechs Flottenbefehle mit Preis und Konter','Schulterblick und ein ruhiger, taktischer Kampfflug','Gefechtsauswertung: Schaden gesamt und je Sekunde','Echtes 3D-Raumgitter','Einstellungen in sechs Bereichen, auch im Gefecht'],
    groups:[
@@ -1920,33 +1917,30 @@ const CHANGELOG = [
     ['Wiki', [
       'Der Gefechtsrechner rechnet wie das Spiel: Schadenspunkte je Runde und je Sekunde.',
       'Neue Seiten zu Kameramodi, Raumgitter, Einstellungen, Rassenfähigkeiten, Gefechtsauswertung und Schadensmodell.',
+      'Neue Startseite mit Gefechtsszene und diese Patchnotes.',
     ]],
+   ],
+   // Nachträgliche Korrekturen innerhalb dieses Patches (ohne eigene Versionsnummer)
+   hotfixes:[
+    {date:'2026-12-07', groups:[
+      ['Behoben', ['Das Spiel stürzte ab, sobald eine Rassenfähigkeit zum ersten Mal zu hören war: Ihr Klang fehlte in der Stimmenverwaltung des Raumklangs.']],
+      ['Verbessert', ['Beim Start wird geprüft, ob jede Klangart vollständig eingerichtet ist – solche Fehler fallen künftig sofort auf statt mitten in der Schlacht.']],
+    ]},
    ]},
-  {v:'0.2', date:'2026-12-04', name:'Feuer & Schild', kind:'Update',
-   lead:'Die Schlacht wird zum Film: Kampfflug, sichtbare Schilde, ein EMP, der den Raum zerreißt, und Ton, der sich nach dem Blickpunkt richtet.',
-   groups:[
-    ['Neu', [
-      '<b>Kampfflug</b> (<kbd>K</kbd>): Ein Regisseur fliegt die Kamera selbst durch Feldschlacht, Sandbox und den Schaukampf im Menü.',
-      '<b>Doktrin der Großschiffe</b>: Energie, Batterie- oder Rollfeuer, Zielwahl und Hangar-Startfolge.',
-      '<b>Sichtbare Schildhüllen</b> je System (Reflex, Magnet, EMP) mit Trefferleuchten.',
-      'Vollbild über <kbd>F11</kbd>, <kbd>Alt+Enter</kbd> und die Einstellungen.',
-    ]],
-    ['Verbessert', [
-      'Laser- und Turmbänke feuern gestaffelte Batteriesalven mit langer Nachladepause.',
-      'Der EMP lädt sichtbar auf und entlädt sich als Kugelwelle mit Blitzbögen.',
-      'Ton wie in Stratego: Hörer im Kamerafokus, gedämpfte Fernfassungen, Schlachtgrollen, dumpfe Salven; Hörweite einstellbar.',
-    ]],
-    ['Balance', ['Torpedos und Raketen fliegen deutlich schneller (bis 2,2 bzw. 3,2 km/s).']],
-   ]},
-  {v:'0.1', date:'2026-12-04', name:'Erster Kontakt', kind:'Erste Version',
-   lead:'Der Flotten-Kodex wird lebendig: ein echter 3D-Raumschlachtsimulator ohne Boden und ohne Ebene.',
+  {v:'1.0', date:'2026-12-04', name:'Erster Kontakt', kind:'Erste Version',
+   lead:'Der Flotten-Kodex wird lebendig: ein echter 3D-Raumschlachtsimulator ohne Boden und ohne Ebene – mit Kampfflug, sichtbaren Schilden und Raumklang.',
    groups:[
     ['Neu', [
       'Freier 3D-Flug mit Nicken, Rollen und Höhenbefehlen; prozedurale Schiffsmodelle für alle sechs Kulturen.',
-      'Sichtbare Geschosse mit Flugzeit, Laserstrahlen, zielsuchende Torpedos, Trägerstarts, Fähigkeiten und Kultur-Signaturen.',
+      'Sichtbare Geschosse mit Flugzeit, Laserstrahlen, zielsuchende Torpedos (bis 2,2 km/s) und Raketen (bis 3,2 km/s), Trägerstarts, Fähigkeiten und Kultur-Signaturen.',
       '<b>Feldschlacht</b>: Budget, 3D-Aufstellungszone, KI-Gegner und Revanche.',
       '<b>Sandbox</b>: Schiffe frei setzen, in Formationen und auf jeder Höhe, auch mitten im Gefecht.',
       '<b>Werft</b>: alle 42 Modelle einzeln, im Kulturvergleich und als ganze Flotte.',
+      '<b>Kampfflug</b> (<kbd>K</kbd>): Ein Regisseur fliegt die Kamera selbst durch Feldschlacht, Sandbox und den Schaukampf im Menü.',
+      '<b>Doktrin der Großschiffe</b>: Energie, Batterie- oder Rollfeuer mit gestaffelten Salven, Zielwahl und Hangar-Startfolge.',
+      '<b>Sichtbare Schildhüllen</b> je System (Reflex, Magnet, EMP) mit Trefferleuchten; der EMP lädt sichtbar auf und entlädt sich als Kugelwelle mit Blitzbögen.',
+      'Raumklang wie in Stratego: Hörer im Kamerafokus, gedämpfte Fernfassungen, Schlachtgrollen, dumpfe Salven; Hörweite einstellbar.',
+      'Vollbild über <kbd>F11</kbd> und <kbd>Alt+Enter</kbd>.',
     ]],
     ['Wiki', ['Der Flotten-Kodex wird zum Wiki mit Seiten zu Simulator, Spielmodi, Steuerung und Gefechtsmechanik, Volltextsuche und direkten Links.']],
    ]},
@@ -1954,6 +1948,10 @@ const CHANGELOG = [
 const PATCH = CHANGELOG[0];
 const patchId = p => 'p'+p.v.replace(/\./g,'-');
 const patchDate = d => new Date(d+'T12:00:00').toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
+function patchHotfixes(p){
+  return (p.hotfixes||[]).map(h=>`<div class="hotfix"><div class="hf-h">Hotfix · ${patchDate(h.date)}</div>${patchGroups(h)}</div>`).join('');
+}
+const lastDate = p => (p.hotfixes&&p.hotfixes.length) ? p.hotfixes[p.hotfixes.length-1].date : p.date;
 function patchGroups(p, max){
   let left = max==null ? Infinity : max;
   return p.groups.map(([g,items])=>{ if(left<=0) return '';
@@ -1967,7 +1965,7 @@ function patchGroups(p, max){
 function renderStart(){
   const p=PATCH, nItems=p.groups.reduce((s,g)=>s+g[1].length,0);
   document.getElementById('heroCol').innerHTML = `
-    <button class="hero-kick" data-patch="${patchId(p)}"><span class="live"></span>Patch ${p.v} · „${p.name}“ · ${patchDate(p.date)}</button>
+    <button class="hero-kick" data-patch="${patchId(p)}"><span class="live"></span>Patch ${p.v} · „${p.name}“${p.hotfixes&&p.hotfixes.length?' · mit Hotfix vom '+patchDate(lastDate(p)):' · '+patchDate(p.date)}</button>
     <h2 class="hero-title">Stratego<span>Space</span></h2>
     <p class="hero-sub">Sechs Kulturen. Sieben Schiffsklassen. Ein Raum ohne Boden.</p>
     <p class="hero-lead">Ein echter 3D-Raumschlachtsimulator: Flotten steigen, sinken und rollen in die Kurven, Laser kreuzen sich mit Torpedos,
@@ -1990,6 +1988,7 @@ function renderStart(){
     <div>
       <p class="pc-lead">${p.lead}</p>
       ${p.hl && nItems>6 ? `<div class="pgrp"><h5><i style="background:var(--accent)"></i>Höhepunkte</h5><ul>${p.hl.map(x=>`<li>${x}</li>`).join('')}</ul></div>` : patchGroups(p)}
+      ${patchHotfixes(p)}
       <div class="mt"><button class="btn pri" data-patch="${patchId(p)}">Alle Änderungen in ${p.v}</button>
         <button class="btn" data-goto-tab="patchnotes">Alle Patchnotes</button></div>
     </div>
@@ -2018,7 +2017,7 @@ function renderPatchnotes(){
       ${CHANGELOG.map((p,i)=>`<div class="panel mt pn" id="w-${patchId(p)}">
         <div class="pn-head"><span class="pn-ver">${p.v}</span><span class="pn-name">„${p.name}“</span><span class="tag">${p.kind}</span>
           ${i===0?'<span class="pn-cur">Aktuell</span>':''}<span class="small muted">${patchDate(p.date)}</span></div>
-        <p class="mt">${p.lead}</p>${patchGroups(p)}</div>`).join('')}
+        <p class="mt">${p.lead}</p>${patchGroups(p)}${patchHotfixes(p)}</div>`).join('')}
     </div></div>`;
   if(S.anchor){ const el=document.getElementById('w-'+S.anchor); S.anchor=null; if(el) setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),30); }
 }
