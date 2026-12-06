@@ -197,12 +197,78 @@ kbd{display:inline-block;font:600 12px ui-monospace,Consolas,monospace;padding:1
 #sres button:hover{background:var(--panel2)}
 #sres .none{padding:10px 12px;color:var(--muted);font-size:13px}
 footer{color:var(--faint);font-size:12px;text-align:center;padding:30px}
+/* Startseite: Hero-Szene */
+#hero{position:relative;height:clamp(500px,78vh,780px);overflow:hidden;background:#04060c;border-bottom:1px solid var(--line)}
+#hero[hidden]{display:none}
+#heroCv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero-scrim{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,#04060cf5 0%,#04060cd9 28%,#04060c55 52%,transparent 68%),linear-gradient(0deg,var(--bg) 0%,#0b0f1800 24%)}
+@media (max-width:860px){.hero-scrim{background:linear-gradient(180deg,#04060c80 0%,#04060cd0 55%,var(--bg) 100%)}}
+.hero-in{position:relative;z-index:2;max-width:1280px;height:100%;margin:0 auto;padding:0 20px;display:flex;align-items:center}
+@media (max-width:860px){#hero{height:auto;min-height:560px} .hero-in{height:auto;min-height:560px;padding:40px 20px 64px}}
+.hero-col{max-width:640px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.hero-kick{display:inline-flex;align-items:center;gap:10px;width:fit-content;font:600 12px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.14em;
+  text-transform:uppercase;color:#d6e6ff;background:#0b1424d0;border:1px solid #2b4a7a;border-radius:999px;padding:7px 14px;cursor:pointer}
+.hero-kick:hover{border-color:#79bdff;color:#fff}
+.hero-kick .live{width:8px;height:8px;border-radius:50%;background:#3ddc84;flex:none}
+.hero-title{width:max-content;margin:4px 0 0;padding-right:.1em;font-size:clamp(34px,9.6vw,104px);font-weight:800;line-height:.9;letter-spacing:.09em;text-transform:uppercase;
+  background:linear-gradient(180deg,#ffffff 0%,#dce9ff 48%,#7a98c6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 26px #4f9dff40)}
+.hero-title span{display:block;margin-top:.22em;font-size:.4em;letter-spacing:.66em;
+  background:linear-gradient(90deg,#79bdff 0%,#b9a6ff 50%,#ff8f6e 100%);-webkit-background-clip:text;background-clip:text}
+.hero-sub{margin:0;font-size:clamp(17px,2vw,23px);font-weight:650;color:#e6eefb}
+.hero-lead{margin:0;color:#aab6cc;max-width:560px}
+.hero-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.hbtn{display:inline-flex;align-items:center;gap:8px;font:600 14px system-ui,sans-serif;color:#e8ecf4;background:#0e1626d9;border:1px solid #2b3d5e;
+  border-radius:10px;padding:11px 18px;cursor:pointer;text-decoration:none}
+.hbtn:hover{border-color:#79bdff;color:#fff}
+.hbtn.pri{background:linear-gradient(135deg,#2f7fe0,#6a4ce2);border-color:transparent;box-shadow:0 10px 32px #3a6fe050}
+.hbtn.pri:hover{filter:brightness(1.12)}
+.hero-stats{display:flex;gap:26px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:#8e9bb3;text-transform:uppercase;letter-spacing:.08em}
+.hero-stats b{display:block;font-size:24px;color:#fff;letter-spacing:0;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:no-preference){
+  .hero-col>*{animation:heroUp .9s cubic-bezier(.2,.7,.2,1) both}
+  .hero-col>*:nth-child(2){animation-delay:.12s} .hero-col>*:nth-child(3){animation-delay:.35s}
+  .hero-col>*:nth-child(4){animation-delay:.48s} .hero-col>*:nth-child(5){animation-delay:.6s} .hero-col>*:nth-child(6){animation-delay:.72s}
+  .hero-col>.hero-title{animation:heroTitle 1.5s cubic-bezier(.16,.8,.2,1) .1s both}
+  .hero-kick .live{animation:ping 2.2s infinite}
+}
+@keyframes heroUp{from{opacity:0;transform:translateY(18px)}}
+@keyframes heroTitle{from{opacity:0;letter-spacing:.42em;transform:scale(1.04)}}
+@keyframes ping{0%{box-shadow:0 0 0 0 #3ddc8499}70%{box-shadow:0 0 0 10px #3ddc8400}100%{box-shadow:0 0 0 0 #3ddc8400}}
+
+/* Startseite: aktueller Patch */
+.patchcard{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;position:relative;overflow:hidden;border-color:#2b4a7a;
+  background:linear-gradient(135deg,#13203a 0%,#141a26 60%)}
+.patchcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(#3ddc84,#4f9dff,#9887ef)}
+@media (max-width:760px){.patchcard{grid-template-columns:1fr;gap:14px}}
+.pc-label{font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:#3ddc84}
+.pc-ver{font-size:68px;font-weight:800;line-height:1;letter-spacing:-.02em;margin:8px 0 6px;font-variant-numeric:tabular-nums}
+.pc-name{font-size:20px;font-weight:700;color:#e6eefb}
+.pc-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--muted)}
+.pc-lead{font-size:16px;color:#dfe8f7}
+.pgrp{margin-top:12px}
+.pgrp h5{display:flex;align-items:center;gap:7px;margin:0 0 4px;font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pgrp h5 i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.pgrp ul{margin:0;padding-left:18px} .pgrp li{margin:4px 0}
+.prevp{display:flex;gap:10px;flex-wrap:wrap}
+.prevp button{background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--text);font:inherit;padding:10px 14px;cursor:pointer;text-align:left;min-width:180px}
+.prevp button:hover{border-color:var(--accent)}
+.prevp b{font-size:18px;font-variant-numeric:tabular-nums;margin-right:6px}
+.prevp span{display:block;font-size:12px;color:var(--muted)}
+
+/* Patchnotes */
+.pn{scroll-margin-top:130px}
+.pn-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.pn-ver{font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.pn-name{font-size:19px;font-weight:700}
+.pn-cur{font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:#04130a;background:#3ddc84;border-radius:5px;padding:2px 7px}
 </style>
 </head>
 <body>
 <header>
   <div class="hrow">
-    <div class="brand">
+    <div class="brand" data-goto-tab="start" style="cursor:pointer" title="Zur Startseite">
       <div class="logo"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M18 10 L4 3 L7 9 L2 9 L2 11 L7 11 L4 17 Z" fill="#fff"/></svg></div>
       <div><h1>StrategoSpace · Wiki &amp; Flotten-Kodex</h1><div class="sub">3D-Simulator · 7 Schiffstypen · 5 Zeitstufen · 10 Spezialfähigkeiten · 6 Kulturen</div></div>
     </div>
@@ -212,6 +278,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding:30px}
     </div>
   </div>
   <nav id="nav">
+    <button data-tab="start">Start</button>
     <span class="ngrp">Spiel</span>
     <button data-tab="simulator">Simulator</button>
     <button data-tab="feldschlacht">Feldschlacht</button>
@@ -219,6 +286,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding:30px}
     <button data-tab="werft">Werft</button>
     <button data-tab="steuerung">Steuerung</button>
     <button data-tab="mechanik">Gefechtsmechanik</button>
+    <button data-tab="patchnotes">Patchnotes</button>
     <span class="ngrp">Kodex</span>
     <button data-tab="overview">Übersicht</button>
     <button data-tab="ships">Schiffstypen</button>
@@ -229,8 +297,15 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding:30px}
     <button data-tab="rules">Regeln &amp; Export</button>
   </nav>
 </header>
+<div id="hero" hidden>
+  <canvas id="heroCv" aria-hidden="true"></canvas>
+  <div class="hero-scrim"></div>
+  <div class="hero-in"><div class="hero-col" id="heroCol"></div></div>
+</div>
 
 <main>
+  <section class="tab" id="tab-start"></section>
+  <section class="tab" id="tab-patchnotes"></section>
   <section class="tab" id="tab-simulator"></section>
   <section class="tab" id="tab-feldschlacht"></section>
   <section class="tab" id="tab-sandbox"></section>
@@ -245,7 +320,7 @@ footer{color:var(--faint);font-size:12px;text-align:center;padding:30px}
   <section class="tab" id="tab-compare"></section>
   <section class="tab" id="tab-rules"></section>
 </main>
-<footer>StrategoSpace Wiki &amp; Flotten-Kodex · Basisdaten v1 · Simulator 0.1 · alle Werte über „Regeln &amp; Export“ als JSON verfügbar · Links wie <code>#feldschlacht/kosten</code> führen direkt zu einem Abschnitt</footer>
+<footer>StrategoSpace Wiki &amp; Flotten-Kodex · Basisdaten v1 · Spielversion <span id="footVer"></span> · alle Werte über „Regeln &amp; Export“ als JSON verfügbar · Links wie <code>#feldschlacht/kosten</code> führen direkt zu einem Abschnitt</footer>
 <div id="tip"></div>
 <div id="toast"></div>
 
@@ -1765,6 +1840,7 @@ function searchIndex(){
   TYPES.forEach(t=>out.push({tab:'ships', type:t.id, title:'Schiffstyp › '+t.name, text:t.short+' '+t.role+' '+CULTURES.map(c=>c.classes[t.id]).join(' ')}));
   SPECIALS.forEach(sp=>out.push({tab:'specials', title:'Fähigkeit › '+sp.name, text:strip(sp.effect||'')}));
   CULTURES.forEach(c=>out.push({tab:'cultures', cult:c.id, title:'Kultur › '+c.name, text:c.race+' '+c.signature.name+' '+strip(c.lore)}));
+  CHANGELOG.forEach(p=>out.push({tab:'patchnotes', anchor:patchId(p), title:'Patch '+p.v+' › '+p.name, text:p.kind+' '+strip(p.lead+' '+p.groups.map(g=>g[1].join(' ')).join(' '))}));
   return out;
 }
 function runSearch(q){
@@ -1803,14 +1879,350 @@ function copyText(txt){
 function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(()=>el.style.display='none',1800); }
 
 /* =====================================================================
+   PATCHNOTES – Änderungen am Spiel, neueste zuerst.
+   Der erste Eintrag ist der aktuelle Patch: Startseite, Hero und Fußzeile zeigen ihn automatisch.
+   ===================================================================== */
+const PATCH_GROUPS = {
+  'Neu':        {color:'#0aac23'},
+  'Verbessert': {color:'#338ced'},
+  'Balance':    {color:'#d28e05'},
+  'Behoben':    {color:'#eb6263'},
+  'Wiki':       {color:'#9887ef'},
+};
+const CHANGELOG = [
+  {v:'1.01', date:'2026-12-07', name:'Funkstille', kind:'Hotfix',
+   lead:'Ein schneller Fix für einen Absturz, den das große Update 1.0 mitgebracht hat.',
+   groups:[
+    ['Behoben', ['Das Spiel stürzte ab, sobald eine Rassenfähigkeit zum ersten Mal zu hören war: Ihr Klang fehlte in der Stimmenverwaltung des Raumklangs.']],
+    ['Verbessert', ['Beim Start wird geprüft, ob jede Klangart vollständig eingerichtet ist – solche Fehler fallen künftig sofort auf statt mitten in der Schlacht.']],
+   ]},
+  {v:'1.0', date:'2026-12-06', name:'Kommandobrücke', kind:'Großes Update',
+   lead:'Jede Kultur bekommt ihren eigenen Flottenbefehl, die Kamera lernt das Filmen, und jede Schlacht lässt sich bis auf den letzten Schadenspunkt auswerten.',
+   hl:['Rassenfähigkeiten: sechs Flottenbefehle mit Preis und Konter','Schulterblick und ein ruhiger, taktischer Kampfflug','Gefechtsauswertung: Schaden gesamt und je Sekunde','Echtes 3D-Raumgitter','Einstellungen in sechs Bereichen, auch im Gefecht'],
+   groups:[
+    ['Neu', [
+      '<b>Rassenfähigkeiten</b> (<kbd>X</kbd>): Jede Kultur hat einen Flottenbefehl mit Preis und Konter – Sperrfeuer, Prismenfokus, Blutrausch, Sporenwolke, Systemübernahme, Reparaturschwarm.',
+      '<b>Schulterblick</b> (<kbd>V</kbd>): Kamera leicht hinter und über einem Schiff, <kbd>Tab</kbd> wechselt das Schiff, die Maus schaut sich um.',
+      '<b>Gefechtsauswertung</b> (<kbd>T</kbd>): Schaden gesamt und je Sekunde, nach Schadensart, Waffe und Zielklasse, abgelenkt durch Schilde, Überschuss und Verlauf – alles auf einer Zeitbasis.',
+      '<b>Raumgitter</b> in echtem 3D: Linien entlang aller drei Achsen, stufenlos mit dem Zoom, Dichte einstellbar.',
+      '<b>Einstellungen</b> in sechs Bereichen mit Erklärungen zu jeder Option, mitten im Gefecht über <kbd>F10</kbd>.',
+    ]],
+    ['Verbessert', [
+      '<b>Kampfflug</b> mit neuer Bildregie: Lagebild, Frontlinie und Brennpunkt sind die Regel, Nahaufnahmen selten, große Ereignisse mit Abkühlzeit.',
+      'Alle Kamerafahrten sind gefedert: weiches Anfahren und Bremsen, kein Nachrutschen nach dem Folgen.',
+      'Kollisionsvermeidung mit Vorausschau, Drehträgheit der Großschiffe, Mikrosprünge landen nur auf freiem Raum.',
+      'Torpedos und Raketen mit begrenzter Flugzeit, Suchkopf und Annäherungszünder.',
+      'Viele neue Tooltips zu Waffen, Schilden, Kulturen und Schiffen.',
+    ]],
+    ['Balance', [
+      'Laser rechnen mit 10 s Strahlzeit je 10-s-Runde (vorher 30 s) und reichen 6,5 km statt 4,5 km – Ergebnis einer Analyse der Schadensverteilung, nicht pauschaler Multiplikatoren.',
+    ]],
+    ['Wiki', [
+      'Der Gefechtsrechner rechnet wie das Spiel: Schadenspunkte je Runde und je Sekunde.',
+      'Neue Seiten zu Kameramodi, Raumgitter, Einstellungen, Rassenfähigkeiten, Gefechtsauswertung und Schadensmodell.',
+    ]],
+   ]},
+  {v:'0.2', date:'2026-12-04', name:'Feuer & Schild', kind:'Update',
+   lead:'Die Schlacht wird zum Film: Kampfflug, sichtbare Schilde, ein EMP, der den Raum zerreißt, und Ton, der sich nach dem Blickpunkt richtet.',
+   groups:[
+    ['Neu', [
+      '<b>Kampfflug</b> (<kbd>K</kbd>): Ein Regisseur fliegt die Kamera selbst durch Feldschlacht, Sandbox und den Schaukampf im Menü.',
+      '<b>Doktrin der Großschiffe</b>: Energie, Batterie- oder Rollfeuer, Zielwahl und Hangar-Startfolge.',
+      '<b>Sichtbare Schildhüllen</b> je System (Reflex, Magnet, EMP) mit Trefferleuchten.',
+      'Vollbild über <kbd>F11</kbd>, <kbd>Alt+Enter</kbd> und die Einstellungen.',
+    ]],
+    ['Verbessert', [
+      'Laser- und Turmbänke feuern gestaffelte Batteriesalven mit langer Nachladepause.',
+      'Der EMP lädt sichtbar auf und entlädt sich als Kugelwelle mit Blitzbögen.',
+      'Ton wie in Stratego: Hörer im Kamerafokus, gedämpfte Fernfassungen, Schlachtgrollen, dumpfe Salven; Hörweite einstellbar.',
+    ]],
+    ['Balance', ['Torpedos und Raketen fliegen deutlich schneller (bis 2,2 bzw. 3,2 km/s).']],
+   ]},
+  {v:'0.1', date:'2026-12-04', name:'Erster Kontakt', kind:'Erste Version',
+   lead:'Der Flotten-Kodex wird lebendig: ein echter 3D-Raumschlachtsimulator ohne Boden und ohne Ebene.',
+   groups:[
+    ['Neu', [
+      'Freier 3D-Flug mit Nicken, Rollen und Höhenbefehlen; prozedurale Schiffsmodelle für alle sechs Kulturen.',
+      'Sichtbare Geschosse mit Flugzeit, Laserstrahlen, zielsuchende Torpedos, Trägerstarts, Fähigkeiten und Kultur-Signaturen.',
+      '<b>Feldschlacht</b>: Budget, 3D-Aufstellungszone, KI-Gegner und Revanche.',
+      '<b>Sandbox</b>: Schiffe frei setzen, in Formationen und auf jeder Höhe, auch mitten im Gefecht.',
+      '<b>Werft</b>: alle 42 Modelle einzeln, im Kulturvergleich und als ganze Flotte.',
+    ]],
+    ['Wiki', ['Der Flotten-Kodex wird zum Wiki mit Seiten zu Simulator, Spielmodi, Steuerung und Gefechtsmechanik, Volltextsuche und direkten Links.']],
+   ]},
+];
+const PATCH = CHANGELOG[0];
+const patchId = p => 'p'+p.v.replace(/\./g,'-');
+const patchDate = d => new Date(d+'T12:00:00').toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
+function patchGroups(p, max){
+  let left = max==null ? Infinity : max;
+  return p.groups.map(([g,items])=>{ if(left<=0) return '';
+    const it=items.slice(0,left); left-=it.length;
+    return `<div class="pgrp"><h5><i style="background:${PATCH_GROUPS[g].color}"></i>${g}</h5><ul>${it.map(x=>`<li>${x}</li>`).join('')}</ul></div>`; }).join('');
+}
+
+/* =====================================================================
+   RENDER: STARTSEITE
+   ===================================================================== */
+function renderStart(){
+  const p=PATCH, nItems=p.groups.reduce((s,g)=>s+g[1].length,0);
+  document.getElementById('heroCol').innerHTML = `
+    <button class="hero-kick" data-patch="${patchId(p)}"><span class="live"></span>Patch ${p.v} · „${p.name}“ · ${patchDate(p.date)}</button>
+    <h2 class="hero-title">Stratego<span>Space</span></h2>
+    <p class="hero-sub">Sechs Kulturen. Sieben Schiffsklassen. Ein Raum ohne Boden.</p>
+    <p class="hero-lead">Ein echter 3D-Raumschlachtsimulator: Flotten steigen, sinken und rollen in die Kurven, Laser kreuzen sich mit Torpedos,
+      Schilde flammen auf – und du führst das Kommando oder lehnst dich zurück und siehst der Schlacht als Film zu.</p>
+    <div class="hero-cta">
+      <button class="hbtn pri" data-patch="${patchId(p)}">Patchnotes ${p.v}</button>
+      <button class="hbtn" data-goto-tab="simulator">Zum Simulator</button>
+      <button class="hbtn" data-goto-tab="compare">Gefechtsrechner</button>
+    </div>
+    <div class="hero-stats"><div><b>6</b>Kulturen</div><div><b>42</b>Schiffsmodelle</div><div><b>5</b>Zeitstufen</div><div><b>6</b>Rassenfähigkeiten</div></div>`;
+  const prev=CHANGELOG.slice(1,4);
+  document.getElementById('tab-start').innerHTML = `
+  <div class="panel patchcard">
+    <div>
+      <div class="pc-label">Aktueller Patch</div>
+      <div class="pc-ver">${p.v}</div>
+      <div class="pc-name">„${p.name}“</div>
+      <div class="pc-meta"><span class="tag">${p.kind}</span>${patchDate(p.date)}</div>
+    </div>
+    <div>
+      <p class="pc-lead">${p.lead}</p>
+      ${p.hl && nItems>6 ? `<div class="pgrp"><h5><i style="background:var(--accent)"></i>Höhepunkte</h5><ul>${p.hl.map(x=>`<li>${x}</li>`).join('')}</ul></div>` : patchGroups(p)}
+      <div class="mt"><button class="btn pri" data-patch="${patchId(p)}">Alle Änderungen in ${p.v}</button>
+        <button class="btn" data-goto-tab="patchnotes">Alle Patchnotes</button></div>
+    </div>
+  </div>
+  ${prev.length?`<h4 class="mt2">Frühere Patches</h4><div class="prevp">${prev.map(q=>`<button data-patch="${patchId(q)}"><b>${q.v}</b>„${q.name}“<span>${q.kind} · ${patchDate(q.date)}</span></button>`).join('')}</div>`:''}
+  <h4 class="mt2">Ins Wiki</h4>
+  <div class="grid g3">
+    <div class="stat wlink" data-goto-tab="feldschlacht"><div class="l">Spielmodus</div><div class="v">Feldschlacht</div><div class="d">Budget, 3D-Aufstellung, Gefecht gegen die KI</div></div>
+    <div class="stat wlink" data-goto-tab="sandbox"><div class="l">Spielmodus</div><div class="v">Sandbox</div><div class="d">Schiffe frei setzen, auch mitten im Gefecht</div></div>
+    <div class="stat wlink" data-goto-tab="werft"><div class="l">Ansicht</div><div class="v">Werft</div><div class="d">Alle 42 Schiffsmodelle mit Datenblatt</div></div>
+    <div class="stat wlink" data-goto-tab="mechanik"><div class="l">Spiel</div><div class="v">Gefechtsmechanik</div><div class="d">Flug, Waffen, Schaden, Rassenfähigkeiten</div></div>
+    <div class="stat wlink" data-goto-tab="cultures"><div class="l">Kodex</div><div class="v">Kulturen &amp; Rassen</div><div class="d">Sechs Völker, ihre Stärken und Schwächen</div></div>
+    <div class="stat wlink" data-goto-tab="steuerung"><div class="l">Spiel</div><div class="v">Steuerung</div><div class="d">Kamera, Auswahl, Befehle, Tasten</div></div>
+  </div>`;
+}
+
+/* =====================================================================
+   RENDER: PATCHNOTES
+   ===================================================================== */
+function renderPatchnotes(){
+  document.getElementById('tab-patchnotes').innerHTML = `<div class="wiki">
+    <aside class="toc"><h4>Patches</h4>${CHANGELOG.map(p=>`<a href="#patchnotes/${patchId(p)}" data-anchor="${patchId(p)}">${p.v} · ${p.name}</a>`).join('')}</aside>
+    <div class="wbody">
+      <div class="panel"><h4>Spiel</h4><h2>Patchnotes</h2>
+        <p class="muted">Alle Änderungen am Spiel, neueste zuerst. Der aktuelle Patch steht immer auch auf der <a href="#start" data-goto-tab="start">Startseite</a>.</p></div>
+      ${CHANGELOG.map((p,i)=>`<div class="panel mt pn" id="w-${patchId(p)}">
+        <div class="pn-head"><span class="pn-ver">${p.v}</span><span class="pn-name">„${p.name}“</span><span class="tag">${p.kind}</span>
+          ${i===0?'<span class="pn-cur">Aktuell</span>':''}<span class="small muted">${patchDate(p.date)}</span></div>
+        <p class="mt">${p.lead}</p>${patchGroups(p)}</div>`).join('')}
+    </div></div>`;
+  if(S.anchor){ const el=document.getElementById('w-'+S.anchor); S.anchor=null; if(el) setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),30); }
+}
+
+/* =====================================================================
+   STARTSEITE: Gefechtsszene im Hero (Canvas)
+   Zwei Flotten aus den Silhouetten des Kodex, Laser, Leuchtspur, Torpedos, Schildtreffer und EMP-Wellen.
+   Läuft nur, solange die Startseite sichtbar ist; bei „Bewegung reduzieren“ ein ruhiges Standbild.
+   ===================================================================== */
+const HERO = (()=>{
+  const host=document.getElementById('hero'), cv=document.getElementById('heroCv');
+  const ctx=cv && cv.getContext ? cv.getContext('2d') : null;
+  if(!ctx) return {active(){}};
+  const RM=matchMedia('(prefers-reduced-motion: reduce)');
+  const TEAM=[{rim:'#9cccff',glow:'#4f9dff',beam:'#86c5ff',shield:'#5aa6ff'},{rim:'#ffb9aa',glow:'#ff5d4a',beam:'#ff9a72',shield:'#ffc75a'}];
+  const BASEW={5:24,4:48,2:86,1:98,3:110,6:196,7:300};
+  // Großschiffe je Seite: Typ, x, y (Anteil der Fläche), Tiefe
+  const LAYOUT=[[0,7,.41,.55,1.0],[0,3,.53,.30,.8],[0,1,.56,.70,.92],[0,2,.47,.84,.7],[0,4,.60,.47,.78],[0,2,.62,.18,.6],[0,4,.50,.12,.5],
+                [1,6,.89,.42,.95],[1,3,.79,.64,.86],[1,1,.81,.27,.76],[1,2,.87,.82,.7],[1,4,.73,.50,.78],[1,4,.75,.17,.6],[1,2,.95,.14,.5]];
+  const R=Math.random, rr=(a,b)=>a+R()*(b-a), pick=a=>a[(R()*a.length)|0];
+  const sprites={};
+  let W=0,H=0,dpr=1,k=1,bg=null,stars=[],ships=[],fx=[],t=0,on=false,run=false,raf=0,last=0,vis=true,nextShot=0,nextEmp=4,nextVolley=1.5;
+
+  function sprite(tid,team){
+    const key=tid+':'+team; if(sprites[key]) return sprites[key];
+    const s=1.8, pad=10, c=document.createElement('canvas'); c.width=Math.ceil(200*s+pad*2); c.height=Math.ceil(80*s+pad*2);
+    const g=c.getContext('2d'), T=TEAM[team], P=new Path2D(SHAPES[tid].p), D=new Path2D(SHAPES[tid].d);
+    g.translate(pad,pad); g.scale(s,s);
+    const gr=g.createLinearGradient(0,0,0,80); gr.addColorStop(0,'#33405c'); gr.addColorStop(.45,'#161e30'); gr.addColorStop(1,'#080b13');
+    g.shadowColor=T.glow; g.shadowBlur=8; g.fillStyle=gr; g.fill(P); g.shadowBlur=0;
+    g.save(); g.clip(P); const hl=g.createLinearGradient(0,0,0,48); hl.addColorStop(0,'rgba(255,255,255,.16)'); hl.addColorStop(1,'rgba(255,255,255,0)');
+    g.fillStyle=hl; g.fillRect(0,0,200,48); g.restore();
+    g.lineJoin='round'; g.lineWidth=1.1; g.strokeStyle=T.rim; g.globalAlpha=.9; g.stroke(P);
+    g.lineWidth=.7; g.globalAlpha=.45; g.stroke(D);
+    return sprites[key]={c,s,pad};
+  }
+  function nebula(g,x,y,r,col){ const gr=g.createRadialGradient(x*W,y*H,0,x*W,y*H,r*Math.max(W,H)); gr.addColorStop(0,col); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(0,0,W,H); }
+  function build(){
+    bg=document.createElement('canvas'); bg.width=Math.round(W*dpr); bg.height=Math.round(H*dpr);
+    const g=bg.getContext('2d'); g.scale(dpr,dpr);
+    g.fillStyle='#04060c'; g.fillRect(0,0,W,H);
+    g.globalCompositeOperation='lighter';
+    nebula(g,.72,.30,.55,'rgba(104,58,196,.30)'); nebula(g,.56,.74,.48,'rgba(28,86,176,.26)');
+    nebula(g,.97,.78,.38,'rgba(190,52,78,.20)'); nebula(g,.16,.12,.42,'rgba(18,120,140,.12)'); nebula(g,.84,.08,.25,'rgba(80,140,255,.12)');
+    g.globalCompositeOperation='source-over';
+    const n=Math.round(W*H/1300);
+    for(let i=0;i<n;i++){ const a=rr(.15,.75), r=R()<.92?rr(.3,.8):rr(.9,1.4), tint=R();
+      g.fillStyle=tint<.12?`rgba(160,200,255,${a})`:tint<.2?`rgba(255,205,160,${a})`:`rgba(255,255,255,${a})`;
+      g.beginPath(); g.arc(R()*W,R()*H,r,0,7); g.fill(); }
+    // Planet am unteren Rand: dunkler Körper, leuchtender Atmosphärensaum
+    const px=W*.84, py=H*1.55, pr=Math.max(H*1.02,W*.34);
+    const body=g.createRadialGradient(px-pr*.35,py-pr*.6,pr*.1,px,py,pr); body.addColorStop(0,'#1d2c4a'); body.addColorStop(.6,'#0b1222'); body.addColorStop(1,'#05080f');
+    g.fillStyle=body; g.beginPath(); g.arc(px,py,pr,0,7); g.fill();
+    const atm=g.createRadialGradient(px,py,pr*.97,px,py,pr*1.09); atm.addColorStop(0,'rgba(90,170,255,.55)'); atm.addColorStop(.35,'rgba(70,140,255,.18)'); atm.addColorStop(1,'rgba(40,90,200,0)');
+    g.globalCompositeOperation='lighter'; g.fillStyle=atm; g.beginPath(); g.arc(px,py,pr*1.09,0,7); g.fill(); g.globalCompositeOperation='source-over';
+    stars=Array.from({length:Math.round(W*H/9000)},()=>({x:R()*W,y:R()*H,z:rr(.3,1),p:R()*7}));
+    ships=LAYOUT.map(([team,tid,x,y,z])=>({team,tid,x,y,z,f1:rr(.15,.3),f2:rr(.2,.4),p1:R()*7,p2:R()*7}));
+    for(let team=0;team<2;team++) for(let i=0;i<7;i++)
+      ships.push({team,tid:5,fighter:true,z:rr(.6,1),cx:rr(.6,.72),cy:rr(.3,.7),rx:rr(.12,.2),ry:rr(.12,.26),w:rr(.22,.42)*(R()<.5?1:-1),p:R()*7});
+    ships.sort((a,b)=>a.z-b.z);
+  }
+  function place(s){
+    if(s.fighter){ const u=t*s.w+s.p, x=(s.cx+s.rx*Math.sin(u))*W, y=(s.cy+s.ry*Math.sin(2*u)*.6)*H;
+      const dx=s.rx*Math.cos(u)*s.w*W, dy=s.ry*1.2*Math.cos(2*u)*s.w*H; s.px=x; s.py=y; s.ang=Math.atan2(dy,dx); s.dir=1; }
+    else { s.px=(s.x+Math.sin(t*s.f1+s.p1)*.006)*W; s.py=(s.y+Math.sin(t*s.f2+s.p2)*.012)*H; s.ang=Math.sin(t*s.f2+s.p2)*.025; s.dir=s.team?-1:1; }
+    s.wpx=BASEW[s.tid]*s.z*k;
+  }
+  function drawShip(s){
+    const sp=sprite(s.tid,s.team), f=s.wpx/200, m=f/sp.s;
+    ctx.save(); ctx.translate(s.px,s.py); ctx.rotate(s.ang); if(s.dir<0) ctx.scale(-1,1);
+    ctx.globalAlpha=.5+.5*Math.min(1,s.z);
+    ctx.drawImage(sp.c,-(sp.pad+100*sp.s)*m,-(sp.pad+40*sp.s)*m,sp.c.width*m,sp.c.height*m);
+    ctx.globalAlpha=1; ctx.globalCompositeOperation='lighter';
+    const ex=-97*f, er=Math.max(3,(s.fighter?14:9)*f*(.85+.15*Math.sin(t*31+s.z*40)));
+    const gl=ctx.createRadialGradient(ex,0,0,ex,0,er*2.2); gl.addColorStop(0,'rgba(255,255,255,.9)'); gl.addColorStop(.25,TEAM[s.team].glow); gl.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(ex,0,er*2.2,0,7); ctx.fill();
+    ctx.restore(); ctx.globalCompositeOperation='source-over';
+  }
+  const muzzle=s=>[s.px+Math.cos(s.ang)*s.dir*s.wpx*.42, s.py+Math.sin(s.ang)*s.wpx*.1];
+  const aimAt=s=>[s.px+rr(-.3,.3)*s.wpx, s.py+rr(-.12,.12)*s.wpx];
+  function boom(x,y,r){ fx.push({k:'boom',x,y,r,a:0,l:rr(.45,.7)});
+    for(let i=0;i<(r>20?10:4);i++){ const an=R()*7, v=rr(40,160)*(r/18); fx.push({k:'spark',x,y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,a:0,l:rr(.3,.7)}); } }
+  function fire(){
+    const team=R()<.5?0:1, own=ships.filter(s=>s.team===team), foe=ships.filter(s=>s.team!==team);
+    const sh=R()<.45?pick(own.filter(s=>!s.fighter)):pick(own), tg=R()<.8?pick(foe.filter(s=>!s.fighter)):pick(foe);
+    const col=TEAM[team].beam, [ax,ay]=muzzle(sh), [bx,by]=aimAt(tg), hit=R()<.7;
+    const r=R(), kind=sh.fighter||r<.38?'bolt':r<.8?'beam':'torp';
+    if(kind==='beam'){ fx.push({k:'beam',ax,ay,bx,by,col,w:Math.max(1.2,sh.wpx/70),a:0,l:rr(.22,.4)}); if(hit) hitFx(tg,bx,by,7); }
+    else if(kind==='bolt'){ const n=sh.fighter?2:3+((R()*3)|0);
+      for(let i=0;i<n;i++){ const ex=bx+(hit?0:rr(-60,60))+rr(-6,6), ey=by+(hit?0:rr(-40,40))+rr(-6,6), d=Math.hypot(ex-ax,ey-ay), v=rr(900,1300);
+        fx.push({k:'bolt',x:ax,y:ay,vx:(ex-ax)/d*v,vy:(ey-ay)/d*v,a:-i*.06,l:d/v,col:sh.fighter?'#ffe9a8':'#ffd38a',hit,tg,bx:ex,by:ey}); } }
+    else { const cx=(ax+bx)/2+rr(-.25,.25)*W*.2, cy=Math.min(ay,by)-rr(30,140);
+      fx.push({k:'torp',ax,ay,cx,cy,bx,by,a:0,l:rr(1.1,1.8),tr:[],tg,col:team?'#ff9a5c':'#ffcf6a'}); }
+  }
+  // Batteriesalve: ein Großschiff löst alle Laserbänke kurz nacheinander aus (wie im Spiel)
+  function volley(){
+    const team=R()<.5?0:1, sh=pick(ships.filter(s=>s.team===team&&!s.fighter&&s.tid!==4)), foe=ships.filter(s=>s.team!==team&&!s.fighter);
+    const tg=pick(foe), n=4+((R()*4)|0);
+    for(let i=0;i<n;i++) fx.push({k:'salvo',sh,tg,i,a:-i*rr(.07,.12),l:.34,col:TEAM[team].beam,w:Math.max(1.6,sh.wpx/80),ox:rr(-.3,.3),oy:rr(-.1,.1),dx:rr(-.28,.28),dy:rr(-.1,.1)});
+  }
+  function hitFx(tg,x,y,r){
+    if(!tg.fighter && R()<.55) fx.push({k:'shield',tg,x,y,a:0,l:.5,col:R()<.5?'#ffc75a':TEAM[tg.team].shield});
+    else boom(x,y,r);
+  }
+  function emp(){
+    const team=R()<.5?0:1, src=pick(ships.filter(s=>s.team===team&&!s.fighter&&s.tid!==4));
+    const foes=ships.filter(s=>s.team!==team&&!s.fighter).sort((a,b)=>Math.hypot(a.px-src.px,a.py-src.py)-Math.hypot(b.px-src.px,b.py-src.py)).slice(0,3);
+    fx.push({k:'emp',x:src.px,y:src.py,R:Math.max(W,H)*.32,a:0,l:1.6,arcs:foes,seed:R()*99});
+  }
+  function update(dt){
+    t+=dt;
+    for(const s of stars){ s.x-=s.z*7*dt; if(s.x<0) s.x+=W; }
+    ships.forEach(place);
+    nextShot-=dt; while(nextShot<=0){ fire(); nextShot+=rr(.045,.16); }
+    nextEmp-=dt; if(nextEmp<=0){ emp(); nextEmp=rr(8,13); }
+    nextVolley-=dt; if(nextVolley<=0){ volley(); nextVolley=rr(2.2,4); }
+    for(const e of fx){ e.a+=dt;
+      if(e.k==='spark'){ e.x+=e.vx*dt; e.y+=e.vy*dt; e.vx*=.96; e.vy*=.96; }
+      if(e.k==='salvo' && e.a>=0 && !e.done){ e.done=true; const s=e.sh, t2=e.tg;
+        e.ax=s.px+e.ox*s.wpx; e.ay=s.py+e.oy*s.wpx; e.bx=t2.px+e.dx*t2.wpx; e.by=t2.py+e.dy*t2.wpx; hitFx(t2,e.bx,e.by,9); }
+      if(e.k==='bolt' && e.a>0){ e.x+=e.vx*dt; e.y+=e.vy*dt; if(e.a>=e.l && !e.done){ e.done=true; if(e.hit) hitFx(e.tg,e.bx,e.by,6); } }
+      if(e.k==='torp'){ const u=Math.min(1,e.a/e.l), x=(1-u)*(1-u)*e.ax+2*u*(1-u)*e.cx+u*u*e.bx, y=(1-u)*(1-u)*e.ay+2*u*(1-u)*e.cy+u*u*e.by;
+        e.x=x; e.y=y; e.tr.push([x,y]); if(e.tr.length>16) e.tr.shift(); if(u>=1 && !e.done){ e.done=true; boom(x,y,26); } }
+    }
+    fx=fx.filter(e=>e.a<(e.k==='bolt'?e.l+.05:e.l));
+    if(fx.length>700) fx.splice(0,fx.length-700);
+  }
+  function draw(){
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.drawImage(bg,0,0,W,H);
+    ctx.globalCompositeOperation='lighter';
+    for(const s of stars){ ctx.fillStyle=`rgba(210,225,255,${.25+.35*s.z*(.6+.4*Math.sin(t*2+s.p))})`; ctx.fillRect(s.x,s.y,s.z*1.6,s.z*1.6); }
+    ctx.globalCompositeOperation='source-over';
+    ships.forEach(drawShip);
+    ctx.globalCompositeOperation='lighter'; ctx.lineCap='round';
+    for(const e of fx){ const q=1-e.a/e.l;
+      if(e.k==='beam'){ ctx.strokeStyle=e.col; ctx.globalAlpha=.28*q; ctx.lineWidth=e.w*4; line(e.ax,e.ay,e.bx,e.by);
+        ctx.globalAlpha=.95*q; ctx.lineWidth=e.w; line(e.ax,e.ay,e.bx,e.by); ctx.strokeStyle='#fff'; ctx.lineWidth=e.w*.4; line(e.ax,e.ay,e.bx,e.by); }
+      else if(e.k==='salvo' && e.done){ ctx.strokeStyle=e.col; ctx.globalAlpha=.3*q; ctx.lineWidth=e.w*4; line(e.ax,e.ay,e.bx,e.by);
+        ctx.globalAlpha=q; ctx.lineWidth=e.w; line(e.ax,e.ay,e.bx,e.by); ctx.strokeStyle='#fff'; ctx.lineWidth=e.w*.45; line(e.ax,e.ay,e.bx,e.by); }
+      else if(e.k==='bolt' && e.a>0 && e.a<e.l){ ctx.globalAlpha=.95; ctx.strokeStyle=e.col; ctx.lineWidth=1.6; line(e.x,e.y,e.x-e.vx*.022,e.y-e.vy*.022); }
+      else if(e.k==='torp'){ for(let i=1;i<e.tr.length;i++){ ctx.globalAlpha=i/e.tr.length*.7; ctx.strokeStyle=e.col; ctx.lineWidth=2.2*i/e.tr.length; line(e.tr[i-1][0],e.tr[i-1][1],e.tr[i][0],e.tr[i][1]); }
+        if(e.x!=null){ ctx.globalAlpha=1; glow(e.x,e.y,7,'#fff2c8'); } }
+      else if(e.k==='boom'){ const r=e.r*(.35+.9*(1-q)); ctx.globalAlpha=q; const g=ctx.createRadialGradient(e.x,e.y,0,e.x,e.y,r);
+        g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.3,'rgba(255,210,120,.9)'); g.addColorStop(.7,'rgba(255,90,40,.35)'); g.addColorStop(1,'rgba(255,60,20,0)');
+        ctx.fillStyle=g; ctx.beginPath(); ctx.arc(e.x,e.y,r,0,7); ctx.fill(); }
+      else if(e.k==='spark'){ ctx.globalAlpha=q; ctx.fillStyle='#ffcf8a'; ctx.fillRect(e.x,e.y,1.6,1.6); }
+      else if(e.k==='shield'){ const s=e.tg; ctx.globalAlpha=q*.9; ctx.strokeStyle=e.col; ctx.lineWidth=1.5+2*q;
+        ctx.beginPath(); ctx.ellipse(s.px,s.py,s.wpx*.62,s.wpx*.3,s.ang,0,7); ctx.stroke(); ctx.globalAlpha=q; glow(e.x,e.y,10+12*(1-q),e.col); }
+      else if(e.k==='emp'){ const u=1-q, r=e.R*Math.min(1,u*1.3);
+        ctx.globalAlpha=q*.8; ctx.strokeStyle='#bf73ff'; ctx.lineWidth=2+6*q; ctx.beginPath(); ctx.arc(e.x,e.y,r,0,7); ctx.stroke();
+        ctx.globalAlpha=q*.35; ctx.strokeStyle='#7fe7ff'; ctx.lineWidth=14*q; ctx.beginPath(); ctx.arc(e.x,e.y,r*.94,0,7); ctx.stroke();
+        if(u<.55) for(const tg of e.arcs) bolt(e.x,e.y,tg.px,tg.py,e.seed+Math.floor(t*18),q);
+        if(u<.15){ ctx.globalAlpha=1-u/.15; glow(e.x,e.y,60,'#d9b3ff'); } }
+    }
+    ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
+  }
+  function line(a,b,c,d){ ctx.beginPath(); ctx.moveTo(a,b); ctx.lineTo(c,d); ctx.stroke(); }
+  function glow(x,y,r,col){ const g=ctx.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,'#ffffff'); g.addColorStop(.3,col); g.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); }
+  function bolt(x0,y0,x1,y1,seed,q){
+    let s=seed; const rnd=()=>{ s=(s*9301+49297)%233280; return s/233280-.5; };
+    const n=9, dx=x1-x0, dy=y1-y0, len=Math.hypot(dx,dy), nx=-dy/len, ny=dx/len;
+    ctx.globalAlpha=q; ctx.strokeStyle='#e7c8ff'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(x0,y0);
+    for(let i=1;i<n;i++){ const u=i/n, o=rnd()*len*.12; ctx.lineTo(x0+dx*u+nx*o,y0+dy*u+ny*o); }
+    ctx.lineTo(x1,y1); ctx.stroke();
+  }
+  function resize(){
+    const w=host.clientWidth, h=host.clientHeight; if(!w||!h) return false;
+    if(w===W && h===H && bg) return true;
+    W=w; H=h; dpr=Math.min(2,window.devicePixelRatio||1); k=Math.max(.55,Math.min(1.35,Math.min(H/620,W/1100)));
+    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); build(); fx=[]; t=0; drawn=false;
+    if(RM.matches) still();
+    return true;
+  }
+  let drawn=false;
+  function still(){ drawn=true; for(let i=0;i<60;i++) update(1/30); fx.forEach(e=>{ if(e.k==='beam'||e.k==='boom') e.a=Math.min(e.a,e.l*.3); }); draw(); }
+  function loop(now){
+    if(!run) return;
+    if(vis && !document.hidden){ update(Math.min(.05,(now-last)/1000)); draw(); }
+    last=now; raf=requestAnimationFrame(loop);
+  }
+  function start(){
+    if(!resize()) return;
+    if(RM.matches){ if(!drawn) still(); return; }
+    if(!run){ run=true; last=performance.now(); raf=requestAnimationFrame(loop); }
+  }
+  function stop(){ run=false; cancelAnimationFrame(raf); }
+  if('IntersectionObserver' in window) new IntersectionObserver(es=>{ vis=es[0].isIntersecting; }).observe(host);
+  if('ResizeObserver' in window) new ResizeObserver(()=>{ if(on) resize(); }).observe(host);
+  RM.addEventListener && RM.addEventListener('change',()=>{ if(on){ stop(); start(); } });
+  return {active(v){ on=v; if(v) requestAnimationFrame(start); else stop(); }};
+})();
+
+/* =====================================================================
    STEUERUNG
    ===================================================================== */
-const RENDER={...Object.fromEntries(WIKI_TABS.map(t=>[t,()=>renderWiki(t)])), overview:renderOverview, ships:renderShips, matrix:renderMatrix, specials:renderSpecials, cultures:renderCultures, compare:renderCompare, rules:renderRules};
+const RENDER={...Object.fromEntries(WIKI_TABS.map(t=>[t,()=>renderWiki(t)])), overview:renderOverview, ships:renderShips, matrix:renderMatrix, specials:renderSpecials, cultures:renderCultures, compare:renderCompare, rules:renderRules, start:renderStart, patchnotes:renderPatchnotes};
 function render(){
   document.documentElement.style.setProperty('--accent', cult().color);
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
   document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+S.tab));
+  document.getElementById('hero').hidden = S.tab!=='start';
   RENDER[S.tab]();
+  HERO.active(S.tab==='start');
   document.getElementById('cultSel').value=S.cult;
   save();
 }
@@ -1839,6 +2251,8 @@ document.addEventListener('click',e=>{
   if(!e.target.closest('.search')) document.getElementById('sres').style.display='none';
   const an=e.target.closest('[data-anchor]');
   if(an){ e.preventDefault(); go(S.tab, an.dataset.anchor); return; }
+  const pt=e.target.closest('[data-patch]');
+  if(pt){ go('patchnotes', pt.dataset.patch); return; }
   const gt=e.target.closest('[data-goto-tab]');
   if(gt){ go(gt.dataset.gotoTab); return; }
   const el=e.target.closest('[data-goto],[data-type],[data-lv],[data-size],[data-open],[data-cult],[data-copy],[data-cmp],[data-dl]');
@@ -1887,7 +2301,9 @@ document.getElementById('sq').addEventListener('keydown',e=>{
   if(e.key==='Enter'){ const b=document.querySelector('#sres button'); if(b) b.click(); }
   if(e.key==='Escape'){ e.target.value=''; runSearch(''); }
 });
-if(!RENDER[S.tab]) S.tab='simulator';
+document.getElementById('footVer').textContent = PATCH.v;
+// Ohne Link (#…) beginnt das Wiki immer auf der Startseite mit dem aktuellen Patch
+S.tab='start';
 S.anchor=null;
 if(!fromHash()) render();
 </script>
