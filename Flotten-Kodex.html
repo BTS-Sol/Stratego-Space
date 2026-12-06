@@ -589,7 +589,8 @@ function build(typeId, lv, cultId){
   return s;
 }
 const hpOf=(s,factor)=> s.titan*s.len*factor*1e6;          // J
-const hitChance=(s)=> (s.len/(s.len+100))*(1-0.04*s.agil);
+// Kinetische Trefferchance wie im Simulator (game/data.py hit_chance), ohne Nachführung, auf kurze Distanz
+const hitChance=(s)=> clamp((s.len/(s.len+100))*(1-0.045*s.agil), 0.04, 0.97);
 
 /* =====================================================================
    FORMATIERUNG
@@ -623,10 +624,12 @@ function pips(n,color){ let o='<span class="pips">'; for(let i=1;i<=5;i++) o+=`<
 /* =====================================================================
    STATE
    ===================================================================== */
+const DIST_OPTS = [1, 2, 3, 4, 5, 6.5, 9, 12, 16];   // km, Gefechtsrechner
 const DEF = {tab:'overview', cult:'terra', type:1, lv:1, sizeLog:false, metric:'hp',
-  A:{c:'terra',t:1,l:3}, B:{c:'krag',t:3,l:3}, pulse:30, factor:2, lanceA:false, lanceB:false};
+  A:{c:'terra',t:1,l:3}, B:{c:'krag',t:3,l:3}, dist:4, factor:2, lanceA:false, lanceB:false};
 let S;
 try{ S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ssKodex')||'{}')); }catch(e){ S={...DEF}; }
+if(!DIST_OPTS.includes(S.dist)) S.dist=DEF.dist;
 const save=()=>{ try{localStorage.setItem('ssKodex',JSON.stringify(S));}catch(e){} };
 const cult=()=>C_BY_ID[S.cult]||CULTURES[0];
 
@@ -792,9 +795,9 @@ function renderShips(){
 
         <div class="statbig mt">
           <div class="stat"><div class="l">Titanschild</div><div class="v num">${nf(s.titan,1)} m</div><div class="d">Struktur ≈ ${fmtE(hp)}</div></div>
-          <div class="stat"><div class="l">Kinetik je Salve</div><div class="v num">${fmtE(s.kinE)}</div><div class="d">Mündungsenergie aller Rohre</div></div>
-          <div class="stat"><div class="l">Laserleistung</div><div class="v num">${fmtW(s.laserW)}</div><div class="d">Dauerleistung gesamt</div></div>
-          <div class="stat"><div class="l">Sprengköpfe je Salve</div><div class="v num">${fmtE(s.sprengE)}</div><div class="d">Torpedos / Raketen</div></div>
+          <div class="stat"><div class="l">Kinetik je Runde</div><div class="v num">${fmtE(s.kinE)}</div><div class="d">Mündungsenergie aller Rohre je Gefechtsrunde (${SIM.runde} s)</div></div>
+          <div class="stat"><div class="l">Laserleistung</div><div class="v num">${fmtW(s.laserW)}</div><div class="d">Dauerleistung · ${s.laserW?fmtE(s.laserW*SIM.runde):'–'} je Runde</div></div>
+          <div class="stat"><div class="l">Sprengköpfe je Runde</div><div class="v num">${fmtE(s.sprengE)}</div><div class="d">Torpedos / Raketen, je Rohr einer</div></div>
         </div>
 
         <div class="grid g2 mt">
@@ -976,21 +979,50 @@ function renderCultures(){
 /* =====================================================================
    RENDER: VERGLEICH & GEFECHT
    ===================================================================== */
+/* Gefechtsrechner – dieselbe Zeitbasis wie der Simulator:
+   Schaden je Gefechtsrunde (SIM.runde = 10 s) in Schadenspunkten (SP) und daraus SP/s.
+   Jede Waffengruppe feuert alle Rohre einmal je Runde (verteilt auf Feuerstöße); Laserbänke strahlen die ganze Runde.
+   Waffengruppen wie game/data.py (_group_for), Treffer wie game/data.py (hit_chance). */
+function simGroup(w){
+  const nm=w.name, g=(kind,dt,sp,rng,ev,track,extra={})=>({kind,dt,n:w.n,sp,rng,ev,track,name:nm,...extra});
+  if(w.t==='laser')  return g('laser','laser',simSP(w.kw*1e3*SIM.laserPuls),SIM.laserRng,5,1);
+  if(w.t==='spreng') return g('torp','spreng',simSP(w.mj*1e6),12000,Math.min(w.n,8),.6);
+  const sp=simSP(shotE(w));
+  if(nm.includes('Automatik'))  return g('ag','kin',sp,3000,10,.8);
+  if(nm.includes('Frontale'))   return g('front','kin',sp,1600,6,.9,{cone:true});
+  if(nm.includes('Dachkanone')) return g('roof','kin',sp,2200,3,.75);
+  if(nm==='Spinal-Railgun')     return g('main','kin',sp,16000,1,0,{cone:true,lanze:true});
+  if(nm.includes('Frontkanone')||nm.includes('Spinal')) return g('main','kin',sp,9000,w.n,0,{cone:true,lanze:true});
+  if(nm.includes('Bugkanone'))  return g('main','kin',sp,5000,w.n,.1,{cone:true});
+  return g('turret','kin',sp,nm.includes('Abwehr')?4000:6500,Math.min(w.n,12),.4);
+}
 function duel(a,b,lance){
-  const hit=hitChance(b);
-  let kin=0;
-  a.weapons.filter(w=>w.t==='kin').forEach(w=>{
-    let e=w.n*shotE(w), res=b.res.kin;
-    if(lance && w.main){ e*=1.5; res=Math.max(0,(b.mag-2))*0.18; }
-    kin+=e*hit*(1-res);
+  const dist=S.dist*1000, R=SIM.runde;
+  let intercept=0; const gl=b.specials.find(x=>x.id==='geleit'&&x.from<=b.lv); if(gl) intercept=Math.min(0.75,0.35+0.05*(b.lv-gl.from));
+  const useLance=lance && a.active.includes('lanze') && b.len>=100;
+  const groups=a.weapons.map(w=>{
+    const G=simGroup(w), inRange=dist<=G.rng;
+    let hit, res;
+    if(G.dt==='kin'){ hit=simHit(b.len,b.agil,G.track,Math.min(1,dist/G.rng)); res=b.res.kin; }
+    else if(G.dt==='laser'){ hit=0.95; res=b.res.laser; }
+    else { hit=1-intercept; res=0; }
+    let round=inRange ? G.n*G.sp*hit*(1-res) : 0;
+    let lanceAdd=0;
+    if(inRange && useLance && G.lanze){         // ein Feuerstoß alle 30 s: +50 %, ignoriert 2 Magnetstufen
+      const resL=Math.max(0,b.mag-2)*0.18;
+      lanceAdd=(G.n/G.ev)*G.sp*hit*(1.5*(1-resL)-(1-res))*R/30;
+      round+=lanceAdd;
+    }
+    return {...G, inRange, hit, res, round, lanceAdd};
   });
-  const laser=a.laserW*S.pulse*0.95*(1-b.res.laser);
-  let intercept=0; const g=b.specials.find(x=>x.id==='geleit'&&x.from<=b.lv); if(g) intercept=Math.min(0.75,0.35+0.05*(b.lv-g.from));
-  const spreng=a.sprengE*0.8*(1-intercept);
-  const total=kin+laser+spreng, hp=hpOf(b,S.factor);
-  return {kin,laser,spreng,total,hp,hit,intercept,salvos: total>0?Math.ceil(hp/total):Infinity,
+  const by=t=>groups.filter(g=>g.dt===t).reduce((s,g)=>s+g.round,0);
+  const kin=by('kin'), laser=by('laser'), spreng=by('spreng'), total=kin+laser+spreng, hp=simHP(b);
+  return {groups,kin,laser,spreng,total,dps:total/R,hp,intercept,
+          rounds: total>0?Math.ceil(hp/total):Infinity, secs: total>0?hp/(total/R):Infinity,
           emp: a.active.includes('emp') ? 1-b.res.emp : null};
 }
+const fmtSP=v=>v>=1e6?nf(v/1e6,1)+' Mio':v>=1e4?nf(v/1e3)+' Tsd':v>=100?nf(v):nf(v,1);
+const fmtDur=s=>!isFinite(s)?'—':s<90?nf(s)+' s':s<5400?nf(s/60,1)+' min':nf(s/3600,1)+' h';
 function radar(a,b){
   const ax=[
     {n:'Struktur',f:s=>clamp((Math.log10(hpOf(s,S.factor))-8)/4,0,1),t:s=>fmtE(hpOf(s,S.factor))},
@@ -1026,21 +1058,27 @@ function picker(side){
 }
 function duelBox(a,b,d,label,lanceKey){
   const segs=[['kin',d.kin],['laser',d.laser],['spreng',d.spreng]].filter(x=>x[1]>0);
-  const canLance=a.active.includes('lanze');
+  const canLance=a.active.includes('lanze') && a.weapons.some(w=>simGroup(w).lanze);
+  const R=SIM.runde;
+  const gRow=g=>{
+    const note=!g.inRange?`außer Reichweite (${nf(g.rng/1000,1)} km)`
+      :`${g.dt==='spreng'?(d.intercept?pct(d.intercept)+' abgefangen':'trifft'):'Treffer '+pct(g.hit)}${g.res?`, −${pct(g.res)} Schild`:''}${g.lanceAdd?', mit Lanze':''}`;
+    return `<tr${g.inRange?'':' class="faint"'}><td><span class="dot" style="background:${DMG[g.dt].color}"></span> ${g.n}× ${g.name}
+      <div class="tiny faint">${fmtSP(g.sp)} SP je Schuss · ${note}</div></td>
+      <td class="r num">${g.inRange?fmtSP(g.round):'–'}</td><td class="r num">${g.inRange?fmtSP(g.round/R):'–'}</td></tr>`;
+  };
   return `<div class="panel" style="background:var(--panel2)">
     <h4>${label}</h4>
-    <div class="bigsalvo num">${isFinite(d.salvos)?nf(d.salvos)+' Salve'+(d.salvos===1?'':'n'):'—'}</div>
-    <div class="small muted">bis die Struktur von ${b.cls} (${fmtE(d.hp)}) gebrochen ist</div>
-    <div class="stack mt">${segs.map(([k,v])=>`<div style="flex:${v};background:${DMG[k].color}" data-tip="${esc(`<b>${DMG[k].name}</b><br>${fmtE(v)} je Salve (${pct(v/d.total)})`)}"></div>`).join('')}</div>
+    <div class="bigsalvo num">${fmtDur(d.secs)}</div>
+    <div class="small muted">Dauerfeuer, bis die Struktur von ${b.cls} (${fmtSP(d.hp)} SP) gebrochen ist${isFinite(d.rounds)?` · ${nf(d.rounds)} Gefechtsrunde${d.rounds===1?'':'n'}`:''}</div>
+    <div class="stack mt">${segs.map(([k,v])=>`<div style="flex:${v};background:${DMG[k].color}" data-tip="${esc(`<b>${DMG[k].name}</b><br>${fmtSP(v)} SP je Runde · ${fmtSP(v/R)} SP/s (${pct(v/d.total)})`)}"></div>`).join('')}</div>
     ${legend(segs.map(([k])=>({name:DMG[k].name,color:DMG[k].color})))}
-    <table class="mt"><tbody>
-      <tr><td>Kinetik <span class="faint">(Treffer ${pct(d.hit)}, −${pct(b.res.kin)})</span></td><td class="r">${fmtE(d.kin)}</td></tr>
-      <tr><td>Laser <span class="faint">(${S.pulse} s Puls, −${pct(b.res.laser)})</span></td><td class="r">${fmtE(d.laser)}</td></tr>
-      <tr><td>Sprengköpfe <span class="faint">(80 % Treffer${d.intercept?`, ${pct(d.intercept)} abgefangen`:''})</span></td><td class="r">${fmtE(d.spreng)}</td></tr>
-      <tr><td><b>Effektiv je Salve</b></td><td class="r"><b>${fmtE(d.total)}</b></td></tr>
-      ${d.emp!=null?`<tr><td>EMP-Ionenschlag wirkt mit</td><td class="r"><b>${pct(d.emp)}</b></td></tr>`:''}
+    <table class="mt"><thead><tr><th>Waffengruppe</th><th class="r">SP je Runde</th><th class="r">SP/s</th></tr></thead><tbody>
+      ${d.groups.map(gRow).join('')}
+      <tr><td><b>Gesamt</b></td><td class="r num"><b>${fmtSP(d.total)}</b></td><td class="r num"><b>${fmtSP(d.dps)}</b></td></tr>
+      ${d.emp!=null?`<tr><td colspan="2">EMP-Ionenschlag wirkt mit (alle 30 s, lähmt 6 s)</td><td class="r"><b>${pct(d.emp)}</b></td></tr>`:''}
     </tbody></table>
-    ${canLance?`<label class="inline mt"><input type="checkbox" data-lance="${lanceKey}" ${S[lanceKey]?'checked':''}> Durchschlag-Lanze einsetzen (+50 %, −2 Magnetstufen)</label>`:''}
+    ${canLance?`<label class="inline mt"><input type="checkbox" data-lance="${lanceKey}" ${S[lanceKey]?'checked':''}> Durchschlag-Lanze einrechnen (ein Feuerstoß alle 30 s: +50 %, −2 Magnetstufen)</label>`:''}
   </div>`;
 }
 function renderCompare(){
@@ -1051,7 +1089,8 @@ function renderCompare(){
     return `<tr><td>${label}</td><td class="r">${fmt(va)}</td><td class="r">${fmt(vb)}</td><td class="r ${cls}">${d===0?'=':(d>0?'B ▲':'A ▲')}</td></tr>`; };
   document.getElementById('tab-compare').innerHTML = `
   <h2>Vergleich &amp; Gefechtsrechner</h2>
-  <p class="muted">Zwei beliebige Einheiten (Kultur, Typ, Stufe) gegenüberstellen. Der Rechner schätzt den Schaden einer vollen Salve nach Trefferchance und Resistenzen – ohne Feuerrate, Reichweite und Manöver. Er dient zum Ausbalancieren, nicht als fertige Kampfregel.</p>
+  <p class="muted">Zwei beliebige Einheiten (Kultur, Typ, Stufe) gegenüberstellen. Der Gefechtsrechner rechnet wie der Simulator: Schadenspunkte je Gefechtsrunde (${SIM.runde} s) und je Sekunde,
+  nach Reichweite, Trefferchance und Schilden – ohne Manöver, Fähigkeiten der Kulturen und Energieverteilung. Er dient zum Ausbalancieren, nicht als Vorhersage einer Schlacht.</p>
   <div class="grid g2 mt">
     <div class="panel" style="border-top:4px solid var(--s-a)"><h4>Einheit A</h4>${picker('A')}
       <div class="mt" style="display:flex;gap:12px;align-items:center">${silhouette(a.typeId,{w:120,h:48,fill:ca.color})}<div><b>${a.cls}</b><div class="small muted">${ca.name} · ${a.name} ${a.typeId}.${a.lv}</div></div></div></div>
@@ -1069,22 +1108,28 @@ function renderCompare(){
       ${row('Magnetschild (Stufe)',a.mag,b.mag,v=>v)}
       ${row('EMP-Schutz (Stufe)',a.emp,b.emp,v=>v)}
       ${row('Agilität',a.agil,b.agil,v=>v)}
-      ${row('Kinetik je Salve',a.kinE,b.kinE,fmtE)}
-      ${row('Sprengköpfe je Salve',a.sprengE,b.sprengE,fmtE)}
+      ${row('Kinetik je Runde',a.kinE,b.kinE,fmtE)}
+      ${row('Laser je Runde',a.laserW*SIM.runde,b.laserW*SIM.runde,fmtE)}
+      ${row('Sprengköpfe je Runde',a.sprengE,b.sprengE,fmtE)}
       ${row('Laserleistung',a.laserW,b.laserW,fmtW)}
       ${row('Wird getroffen (Kinetik)',hitChance(a),hitChance(b),pct,false)}
     </tbody></table>
+    <p class="tiny faint mt">Energien je Gefechtsrunde (${SIM.runde} s): alle Rohre einmal, Laser ${SIM.runde} s Dauerstrich. Struktur in Joule mit dem
+      <label class="inline">Struktur-Faktor <input type="number" min="0.1" step="0.1" id="factorIn" value="${S.factor}" style="width:64px"> MJ je m Titan × m Länge</label>.</p>
     <div class="mt small"><b>Aktive Fähigkeiten</b><br>A: ${a.active.map(x=>S_BY_ID[x].name).join(', ')||'–'}<br>B: ${b.active.map(x=>S_BY_ID[x].name).join(', ')||'–'}</div></div>
   </div>
   <div class="panel mt">
     <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
-      <h4 style="margin:0">Gefecht: eine Salve</h4>
+      <h4 style="margin:0">Gefecht: Dauerfeuer je Gefechtsrunde (${SIM.runde} s)</h4>
       <div style="display:flex;gap:14px;flex-wrap:wrap">
-        <label class="inline">Laser-Pulsdauer (s) <input type="number" min="1" max="600" id="pulseIn" value="${S.pulse}" style="width:76px"></label>
-        <label class="inline">Struktur-Faktor (MJ je m Titan × m Länge) <input type="number" min="0.1" step="0.1" id="factorIn" value="${S.factor}" style="width:76px"></label>
+        <label class="inline">Abstand <select id="distIn">${DIST_OPTS.map(k=>`<option value="${k}" ${k===S.dist?'selected':''}>${nf(k,1)} km</option>`).join('')}</select></label>
       </div>
     </div>
     <div class="duel mt">${duelBox(a,b,ab,'A feuert auf B','lanceA')}${duelBox(b,a,ba,'B feuert auf A','lanceB')}</div>
+    <div class="note mt small"><b>Eine Zeitbasis für alle Waffen.</b> Eine Gefechtsrunde dauert ${SIM.runde} s. Jede Waffengruppe feuert in dieser Zeit alle Rohre einmal
+      (aufgeteilt auf Feuerstöße), Laserbänke strahlen die ganze Runde: Energie = Leistung × ${SIM.runde} s. Schadenspunkte je Schuss SP = (Energie in MJ)<sup>${nf(SIM.dmgExp,1)}</sup>,
+      <b>SP/s</b> = SP je Runde ÷ ${SIM.runde}. Früher rechnete der Kodex Kanonen als <i>eine Salve</i>, Laser aber mit einer frei wählbaren Pulsdauer von 30 s –
+      zwei verschiedene Zeitbasen, die Laser dreifach überbewertet haben. Dieselben Größen zeigt die <a href="#mechanik/auswertung">Gefechtsauswertung</a> im Spiel (${kbd('T')}).</div>
   </div>`;
 }
 
@@ -1114,8 +1159,8 @@ function renderRules(){
     <div class="grid g2 small">
       <div><b>Projektilenergie</b><p class="muted">Projektil = Stahlzylinder (7.850 kg/m³), Länge = 2 × Kaliber.<br>Masse m = ρ · π/4 · d² · 2d &nbsp;·&nbsp; Energie E = ½ · m · v²<br>Beispiel: 50 cm bei 2,5 km/s → ${nf(projMass(50))} kg → ${fmtE(shotE({cal:50,v:2.5}))}.</p></div>
       <div><b>Struktur (Lebenspunkte)</b><p class="muted">Struktur = Titan (m) × Länge (m) × Faktor (Standard 2 MJ).<br>Jäger 5.1: 2 × 35 × 2 MJ = 140 MJ · Giant 7.5: 60 × 2.000 × 2 MJ = 240 GJ.</p></div>
-      <div><b>Kinetische Trefferchance</b><p class="muted">Treffer = L / (L + 100) × (1 − 0,04 × Agilität) des Ziels.<br>Jäger (35 m, Agil. 10): ${pct(hitChance({len:35,agil:10}))} · Giant (2 km, Agil. 1): ${pct(hitChance({len:2000,agil:1}))}.</p></div>
-      <div><b>Schaden je Salve</b><p class="muted">Kinetik × Treffer × (1 − Magnet-Res.) + Laserleistung × Pulsdauer × 0,95 × (1 − Reflektiv-Res.) + Sprengköpfe × 0,8 × (1 − Abfangquote).</p></div>
+      <div><b>Kinetische Trefferchance</b><p class="muted">Treffer = L / (L + 100) × (1 − 0,045 × Agilität) des Ziels, auf kurze Distanz und ohne Nachführung (genaue Formel: <a href="#mechanik/treffer">Trefferchance</a>).<br>Jäger (35 m, Agil. 10): ${pct(hitChance({len:35,agil:10}))} · Giant (2 km, Agil. 1): ${pct(hitChance({len:2000,agil:1}))}.</p></div>
+      <div><b>Schaden je Gefechtsrunde (${SIM.runde} s)</b><p class="muted">Für jede Waffengruppe: Rohre × SP je Schuss × Treffer × (1 − Schild-Res.).<br>Kinetik: SP aus ½·m·v², Magnetschild · Laser: SP aus Leistung × ${SIM.runde} s, 95 % Treffer, Reflexschild · Sprengköpfe: SP aus dem Sprengkopf, × (1 − Abfangquote).<br>Schaden je Sekunde = Schaden je Runde ÷ ${SIM.runde}. Alle Waffen auf derselben Zeitbasis.</p></div>
     </div>
     <p class="small muted">Designhinweis: Weil Stufe-5-Schilde 90 % ablenken, braucht das Endgame Panzerbrecher (Durchschlag-Lanze), Kontrolle (EMP, Anker) und Sprengköpfe. Das hält auch späte Gefechte taktisch.</p>
   </div>
@@ -1168,7 +1213,7 @@ units = [Unit(**{k: u[k] for k in keys}) for u in data["units"]]</code></pre></d
    Werte entsprechen dem Python-Simulator (game/data.py, game/sim.py)
    ===================================================================== */
 const SIM = {
-  runde: 10, struktur: 0.5, laserPuls: 30, dmgExp: 0.6,
+  runde: 10, struktur: 0.5, laserPuls: 10, laserRng: 6500, dmgExp: 0.6,   // laserPuls = Strahlzeit je Runde (= runde)
   move: {1:{v:170,turn:.50}, 2:{v:190,turn:.70}, 3:{v:120,turn:.35}, 4:{v:260,turn:1.10}, 5:{v:420,turn:2.20}, 6:{v:70,turn:.17}, 7:{v:35,turn:.07}},
   cost: {1:260, 2:150, 3:420, 4:70, 5:14, 6:900, 7:4200},
   budgets: [1500, 3000, 6000, 12000, 25000],
@@ -1213,27 +1258,47 @@ python main.py          # oder Doppelklick auf start.bat</code></pre>
       <tr><td><b>Sandbox</b></td><td>Freies Experimentierfeld – <a href="#sandbox">Details</a></td></tr>
       <tr><td><b>Werft</b></td><td>Modellbetrachter mit Datenblatt – <a href="#werft">Details</a></td></tr>
       <tr><td><b>Flotten-Kodex</b></td><td>öffnet dieses Wiki im Browser</td></tr>
-      <tr><td><b>Einstellungen</b></td><td>Schriftgröße, Oberflächen-Stil (Klassisch, Chronik, Gefechtsstand), Lautstärke, Hörweite, FPS-Anzeige, Vollbild (auch ${kbd('F11')} / ${kbd('Alt+Enter')})</td></tr>
+      <tr><td><b>Einstellungen</b></td><td>sechs Bereiche – Grafik, Kamera, Steuerung, Gameplay, Audio, Darstellung – <a href="#simulator/einstellungen">Details</a>; im Gefecht jederzeit mit ${kbd('F10')}</td></tr>
     </tbody></table>`},
   {id:'look', title:'Wie die Kulturen aussehen', html:`
     <p>Jedes Schiff wird aus Grundkörpern prozedural gebaut, in echter Länge (Jäger 35 m bis Giant 2 km). Jede Kultur hat eine eigene Formensprache:</p>
     <div class="grid g2">${CULTURES.map(c=>`<div class="stat" style="border-left:4px solid ${c.color}"><div class="v" style="font-size:16px;color:${c.color}">${c.name}</div><div class="small">${SIM_LOOK[c.id]}</div></div>`).join('')}</div>
     <p class="small muted mt">Teamfarben (Rot, Blau, Grün, Gelb) erscheinen als Lackierung auf jedem Rumpf; Triebwerke leuchten in der Farbe der Kultur. Beschädigte Schiffe bekommen Rußflecken und glühende Risse, getroffene Schiffe blitzen auf.</p>`},
+  {id:'kamera', title:'Kameramodi', html:`
+    <p>Oben links schalten drei Knöpfe zwischen den Kameramodi um; daneben öffnet <b>Auswertung</b> (${kbd('T')}) die <a href="#mechanik/auswertung">Gefechtsauswertung</a>.
+    Alle Fahrten sind <b>gefedert</b>: Die Kamera läuft weich an und bremst weich ab, statt zu springen oder nachzuzittern. Wie weich, stellt
+    <i>Kamera › Weichheit</i> in den <a href="#simulator/einstellungen">Einstellungen</a> ein.</p>
+    <table><tbody>
+      <tr><td><b>Frei</b></td><td>schieben (${kbd('W')} ${kbd('A')} ${kbd('S')} ${kbd('D')}), drehen (rechte Maus), zoomen (Mausrad) – die Standardkamera</td></tr>
+      <tr><td><b>Folgen</b></td><td>Doppelklick auf ein Schiff oder ${kbd('C')}: Der Blickpunkt fährt mit dem Schiff mit, Drehen und Zoomen bleiben frei. Schieben beendet das Folgen sanft, ohne Nachrutschen.</td></tr>
+      <tr><td><b>Schulterblick</b> ${kbd('V')}</td><td>leicht hinter und über dem gewählten Schiff, Blick in Flugrichtung. Der Abstand richtet sich nach der Schiffsgröße
+        (Jäger eng, Giants weit genug, dass Rumpf und Umgebung sichtbar bleiben). Rechte Maus ziehen schaut sich um – nach 2,5 s ohne Eingabe
+        schwenkt der Blick zurück nach vorn. Mausrad ändert den Abstand, ${kbd('Tab')} wechselt zum nächsten eigenen Schiff, ${kbd('Esc')} beendet.
+        Wird das Schiff zerstört, übernimmt die Kamera das nächste.</td></tr>
+      <tr><td><b>Kampfflug</b> ${kbd('K')}</td><td>die Kamera führt selbst durch die Schlacht (siehe unten)</td></tr>
+    </tbody></table>`},
   {id:'kampfflug', title:'Kampfflug – die Schlacht als Film', html:`
     <p>${kbd('K')} oder der Knopf <b>Kampfflug</b> oben links übergibt die Kamera einem Regisseur, der selbstständig durch die Schlacht fliegt –
     in Feldschlacht und Sandbox, jederzeit. Kinobalken oben und unten zeigen die laufende Einstellung; ${kbd('K')} oder ${kbd('Esc')} beendet ihn.
     Pause und Zeitraffer bleiben bedienbar.</p>
-    <table><tbody>
-      <tr><td><b>Gefecht</b></td><td>langsamer Kreis um den dichtesten Kampf – auch von unten</td></tr>
-      <tr><td><b>Verfolgung</b></td><td>hinter einem Großschiff her, über die Schulter auf sein Ziel</td></tr>
-      <tr><td><b>Jägerangriff</b></td><td>dicht hinter einem Jäger im Angriffsflug</td></tr>
-      <tr><td><b>Torpedo</b></td><td>einem Torpedo oder einer Rakete hinterher bis zum Einschlag</td></tr>
-      <tr><td><b>Vorbeiflug</b></td><td>an der Flanke eines Trägers oder Giants entlang</td></tr>
-      <tr><td><b>Durchflug</b></td><td>gerade Fahrt mitten durch das Getümmel</td></tr>
-      <tr><td><b>Überblick</b></td><td>die ganze Schlacht aus der Ferne</td></tr>
-      <tr><td><b>Ereignis</b></td><td>harter Schnitt zu Abschüssen großer Schiffe, EMP-Schlägen und Mikrosprüngen</td></tr>
+    <p>Der Kampfflug zeigt die Schlacht vor allem als <b>taktisches Ganzes</b>: Lagebild, Frontlinie und Brennpunkte sind die Regel,
+    Nahaufnahmen die Ausnahme. Jede Einstellung steht mindestens 7 s, meist 10–22 s. Abstände richten sich nach der Ausdehnung der Flotten,
+    nicht nach festen Metern.</p>
+    <table><thead><tr><th>Einstellung</th><th>Bild</th><th class="r">Anteil</th></tr></thead><tbody>
+      <tr><td><b>Lagebild</b></td><td>langsamer Kreis um den Schwerpunkt der ganzen Schlacht</td><td class="r">häufig</td></tr>
+      <tr><td><b>Brennpunkt</b></td><td>langsamer Kreis um den dichtesten Kampf, Abstand nach dessen Ausdehnung – auch von unten</td><td class="r">häufig</td></tr>
+      <tr><td><b>Frontlinie</b></td><td>quer auf die Linie zwischen den Flotten</td><td class="r">oft</td></tr>
+      <tr><td><b>Verband</b></td><td>einem Großschiff mit Begleitung seitlich folgen</td><td class="r">oft</td></tr>
+      <tr><td><b>Begleitflug</b></td><td>hinter einem Großschiff, Blick an ihm vorbei auf sein Ziel</td><td class="r">gelegentlich</td></tr>
+      <tr><td><b>Vorbeiflug</b></td><td>langsam an der Flanke eines Trägers oder Giants entlang</td><td class="r">selten</td></tr>
+      <tr><td><b>Jägerangriff</b></td><td>einem Jäger im Angriffsflug folgen</td><td class="r">selten</td></tr>
+      <tr><td><b>Torpedo</b></td><td>einem Sprengkopf bis zum Einschlag folgen</td><td class="r">selten</td></tr>
+      <tr><td><b>Durchflug</b></td><td>gerade Fahrt mitten durch das Getümmel</td><td class="r">sehr selten</td></tr>
+      <tr><td><b>Ereignis</b></td><td>Schnitt zu einem großen Ereignis – Giant oder Träger zerstört, EMP-Schlag, Rassenfähigkeit – mit langsamem Zurückweichen</td><td class="r">nach Lage</td></tr>
     </tbody></table>
-    <p class="small muted mt">Weite Sprünge werden mit kurzer Blende geschnitten, kurze geflogen. Endet die Schlacht, erscheint die Auswertung über dem laufenden Film.</p>`},
+    <p class="small muted mt">Zwei Nahaufnahmen folgen nie kurz aufeinander (mindestens 45 s Abstand). Ereignisse unterbrechen nur, wenn die laufende Einstellung lange genug stand,
+    und haben eine Abkühlzeit von rund 22 s; sehr große Abschüsse kommen früher, kleinere seltener. <i>Kamera › Nahaufnahmen</i> (selten / ausgewogen / häufiger)
+    verschiebt diese Gewichte. Weite Sprünge werden mit kurzer Blende geschnitten, kurze geflogen. Endet die Schlacht, erscheint die Auswertung über dem laufenden Film.</p>`},
   {id:'ton', title:'Ton & Hörweite', html:`
     <p>Wie in Stratego hört man, was in der Nähe des <b>Blickpunkts der Kamera</b> passiert. Der Hörer sitzt im Fokus, angehoben um gut die Hälfte des Zooms:
     Wer heranzoomt, steht mitten im Gefecht; wer wegzoomt oder woanders hinschaut, hört es leiser. Ab 800 m Abstand wird es leiser,
@@ -1258,10 +1323,33 @@ python main.py          # oder Doppelklick auf start.bat</code></pre>
     <ul class="clean">
       <li>Alle Längen und Geschwindigkeiten sind echte Meter und Meter pro Sekunde. Eine Feldschlacht spielt auf 20–30 km.</li>
       <li>Schiffe, die auf dem Bildschirm kleiner als ein paar Bildpunkte sind, erhalten ein <b>Typ-Symbol</b> in Teamfarbe (Dreieck = Jäger, Raute = Korvette, Quadrat = Kreuzer, Sechseck = Träger, Kreis = Giant).</li>
-      <li>Ein waagrechtes <b>Orientierungsgitter</b> dient als Bezugsebene. Ausgewählte Schiffe zeigen ihre Höhe als <b>Lot</b> auf diese Ebene – so liest man die Tiefe im Raum.</li>
+      <li>Ein <a href="#simulator/gitter">Raumgitter</a> umgibt den Blickpunkt der Kamera. Ausgewählte Schiffe zeigen ihre Höhe als <b>Lot</b> auf die waagrechte Bezugsebene – so liest man die Tiefe im Raum.</li>
       <li>Vier Schauplätze: Nebel von Kor, Orbit über Terra Nova, Glutkessel, Tiefer Raum.</li>
       <li>Testbilder ohne Bedienung: <code>python main.py --test battle --out bild.png</code> (Modi: menu, werft, vergleich, flotte, sandbox, deploy, battle, nah).</li>
     </ul>`},
+  {id:'gitter', title:'Raumgitter', html:`
+    <p>Das Raumgitter ist ein <b>echtes 3D-Gitter</b>: Linien entlang aller drei Achsen, fest im Raum verankert – bewegt sich die Kamera, ziehen sie vorbei.
+    So erkennt man Höhe, Tiefe und Bewegung auch ohne Planeten oder Boden.</p>
+    <ul class="clean">
+      <li><b>Feldgrößen</b> in der Reihe 100 m · 500 m · 2,5 km · 12,5 km (Faktor 5). Jede fünfte Linie ist zugleich Hauptlinie der nächsten Stufe; feine Linien sind dünn und blass, Hauptlinien kräftiger.</li>
+      <li>Die Stufe folgt dem Kameraabstand und <b>blendet stufenlos</b>: Beim Herauszoomen verblassen die feinen Linien, beim Hineinzoomen erscheinen sie – in jeder Zoomstufe dieselbe Bilddichte. Unten links steht der aktuelle Maßstab.</li>
+      <li>Das Gitter ist eine <b>Kugel um den Blickpunkt</b>, die nach außen weich ausblendet, und es weicht vor der Kamera zurück: kein Linienwald vor dem Objektiv, kein Flimmern am Horizont.</li>
+      <li><b>Senkrechte Linien</b> sind leicht türkis getönt, waagrechte blaugrau – so liest man oben und unten.</li>
+    </ul>
+    <p>In den <a href="#simulator/einstellungen">Einstellungen</a> (Darstellung › Raumgitter): <b>3D-Raum</b>, nur die waagrechte <b>Ebene</b> oder <b>aus</b>,
+    dazu die <b>Dichte</b> in fünf Stufen von sehr grob bis sehr fein. Aufstellungszonen und Höhenlote bleiben immer sichtbar.</p>`},
+  {id:'einstellungen', title:'Einstellungen', html:`
+    <p>Im Hauptmenü unter <b>Einstellungen</b>, im Gefecht jederzeit mit ${kbd('F10')} (das Gefecht hält solange an) oder über das Pausenmenü.
+    Jede Option erklärt sich beim Überfahren mit der Maus. Änderungen gelten sofort und werden gespeichert (<code>einstellungen.json</code>);
+    <b>Bereich zurücksetzen</b> stellt die Standardwerte eines Bereichs wieder her.</p>
+    <table><tbody>
+      <tr><td><b>Grafik</b></td><td>Vollbild (auch ${kbd('F11')} / ${kbd('Alt+Enter')}), Bildrate begrenzen, Schildhüllen anzeigen</td></tr>
+      <tr><td><b>Kamera</b></td><td>Weichheit der Kamerafahrten, Abstand im Schulterblick, Häufigkeit der Nahaufnahmen im Kampfflug</td></tr>
+      <tr><td><b>Steuerung</b></td><td>Drehempfindlichkeit der Maus, Neigung umkehren, Zoomtempo; Tastenübersicht</td></tr>
+      <tr><td><b>Gameplay</b></td><td>eigene <a href="#mechanik/rassen">Rassenfähigkeit</a> automatisch einsetzen lassen, Zeitraffer beim Gefechtsstart</td></tr>
+      <tr><td><b>Audio</b></td><td>Gesamt- und Effektlautstärke, Schlachtgrollen, <a href="#simulator/ton">Hörweite</a></td></tr>
+      <tr><td><b>Darstellung</b></td><td>Schriftgröße, Oberflächen-Stil (Klassisch, Chronik, Gefechtsstand), Bildrate anzeigen, Gefechtsmeldungen, <a href="#simulator/gitter">Raumgitter</a> und Gitterdichte</td></tr>
+    </tbody></table>`},
 ]});
 
 const SIM_LOOK = {
@@ -1306,9 +1394,12 @@ WIKI.feldschlacht = () => { const c=cult(); return {kicker:'Spielmodus', title:'
     <p>Mit <b>Gefecht beginnen</b> startet die Simulation. Ohne Befehl jagen deine Schiffe selbstständig (<i>freie Jagd</i>) nach ihrer
     Rolle – siehe <a href="#mechanik/ki">Verhalten der Schiffe</a>. Du kannst jederzeit eingreifen: Ziele zuweisen, Gruppen verlegen,
     in die Höhe ausweichen, Positionen halten. ${kbd('Esc')} pausiert und bietet <i>Aufgeben</i> an.</p>
-    <p>Getarnte Gegner (Phasenschleier) sind für dich unsichtbar, bis eines deiner Schiffe näher als 1,3 km kommt oder ein Kommando-Netz sie in 3,5 km aufdeckt.</p>`},
+    <p>Getarnte Gegner (Phasenschleier) sind für dich unsichtbar, bis eines deiner Schiffe näher als 1,3 km kommt oder ein Kommando-Netz sie in 3,5 km aufdeckt.</p>
+    <p>Die <a href="#mechanik/rassen">Rassenfähigkeit</a> deiner Kultur löst du mit dem Knopf links oben oder ${kbd('X')} aus; die KI setzt ihre nach Lage ein.
+    In den Einstellungen (Gameplay) kannst du auch deine eigene der KI überlassen.</p>`},
   {id:'ende', title:'5 · Sieg & Revanche', html:`
-    <p>Die Schlacht endet, wenn nur noch eine Seite Schiffe hat. Die Auswertung zeigt je Seite Abschüsse, Verluste und verursachten Schaden.</p>
+    <p>Die Schlacht endet, wenn nur noch eine Seite Schiffe hat. Die Übersicht zeigt je Seite Abschüsse, Verluste, verursachten Schaden und den
+    Schaden je Sekunde; <b>Auswertung</b> öffnet die ausführliche <a href="#mechanik/auswertung">Gefechtsauswertung</a>.</p>
     <table><tbody>
       <tr><td><b>Revanche</b></td><td>exakt dieselben Flotten und Aufstellungen noch einmal</td></tr>
       <tr><td><b>Neue Feldschlacht</b></td><td>zurück zu den Einstellungen (die Auswahl bleibt erhalten)</td></tr>
@@ -1378,6 +1469,8 @@ WIKI.steuerung = () => ({kicker:'Spiel', title:'Steuerung', intro:`
       <tr><td>Mausrad, ${kbd('+')} / ${kbd('−')}</td><td>Zoom (25 m bis 90 km)</td></tr>
       <tr><td>Doppelklick auf ein Schiff</td><td>Kamera folgt dem Schiff (endet beim Schieben)</td></tr>
       <tr><td>${kbd('C')}</td><td>Kamera auf die Auswahl</td></tr>
+      <tr><td>${kbd('V')}</td><td><a href="#simulator/kamera">Schulterblick</a> hinter dem gewählten Schiff (${kbd('V')} / ${kbd('Esc')} beendet)</td></tr>
+      <tr><td>${kbd('Tab')}</td><td>im Schulterblick: nächstes eigenes Schiff</td></tr>
       <tr><td>${kbd('K')}</td><td><a href="#simulator/kampfflug">Kampfflug</a>: die Kamera fliegt selbst durch die Schlacht (${kbd('K')} / ${kbd('Esc')} beendet)</td></tr>
       <tr><td>${kbd('F11')} / ${kbd('Alt+Enter')}</td><td>Vollbild ein/aus</td></tr>
     </tbody></table>`},
@@ -1404,19 +1497,34 @@ WIKI.steuerung = () => ({kicker:'Spiel', title:'Steuerung', intro:`
     <p class="note mt">Schiffe fliegen echte 3D-Bahnen: Für einen höher gelegenen Punkt heben sie den Bug und steigen, statt senkrecht zu „schweben“. Großschiffe drehen erst, dann beschleunigen sie.</p>`},
   {id:'zeit', title:'Zeit', html:`
     <p>${kbd('Leertaste')} Pause · ${kbd('1')} ¼× · ${kbd('2')} ½× · ${kbd('3')} 1× · ${kbd('4')} 2× · ${kbd('5')} 4× · ${kbd('6')} 8× – auch über die Leiste unten rechts.
-    In der Pause lassen sich Befehle geben.</p>`},
+    In der Pause lassen sich Befehle geben. Mit welchem Tempo ein Gefecht beginnt, legt <i>Gameplay › Zeitraffer beim Start</i> fest.</p>`},
+  {id:'fenster', title:'Fähigkeit, Auswertung, Einstellungen', html:`
+    <table><tbody>
+      <tr><td>${kbd('X')}</td><td><a href="#mechanik/rassen">Rassenfähigkeit</a> deiner Seite auslösen (sobald sie bereit ist)</td></tr>
+      <tr><td>${kbd('T')}</td><td><a href="#mechanik/auswertung">Gefechtsauswertung</a> ein/aus – auch während der Schlacht</td></tr>
+      <tr><td>${kbd('F10')}</td><td><a href="#simulator/einstellungen">Einstellungen</a> über dem Gefecht (hält es an); ${kbd('Esc')} schließt</td></tr>
+      <tr><td>${kbd('F1')}</td><td>Kurzhilfe</td></tr>
+    </tbody></table>`},
 ]});
 
 WIKI.mechanik = () => { const c=cult(); return {kicker:'Spiel', title:'Gefechtsmechanik des Simulators', intro:`
   <p>So rechnet der Simulator. Er übernimmt Waffen, Panzer, Fähigkeiten und Kulturen aus diesem Kodex und übersetzt sie in
   Flug, Feuer und Schaden in Echtzeit. Eine <b>Gefechtsrunde dauert ${SIM.runde} s</b>: Jede Waffengruppe feuert ihre Rohre einmal je Runde,
   aufgeteilt auf mehrere gestaffelte Feuerstöße.</p>
-  <p class="small muted">Hinweis: Der <a href="#compare">Gefechtsrechner</a> rechnet in Joule mit eigenem Struktur-Faktor; der Simulator staucht die Energien zu Schadenspunkten (SP), damit Gefechte Minuten statt Sekunden dauern. Die Verhältnisse bleiben gleich.</p>`, sections:[
+  <p class="small muted">Der <a href="#compare">Gefechtsrechner</a> rechnet genauso: Schadenspunkte (SP) je Gefechtsrunde und je Sekunde. Die Datenblätter des Kodex zeigen
+  daneben die physikalischen Energien in Joule; der Simulator staucht sie zu SP, damit Gefechte Minuten statt Sekunden dauern.</p>`, sections:[
   {id:'flug', title:'Flug in 3D', html:`
     <p>Jedes Schiff hat eine Bugrichtung und einen Oben-Vektor. Es dreht den Bug mit seiner <b>Drehrate</b> zum Ziel, beschleunigt mit 35 % der
     Höchstgeschwindigkeit je Sekunde und bremst vor dem Ziel ab. Großschiffe beschleunigen erst voll, wenn der Bug ungefähr stimmt.
-    In Kurven <b>rollen</b> sie: Jäger bis 63°, Korvetten bis 29°, Großschiffe nur leicht. Schiffe halten Abstand zueinander;
-    beim Gedränge weicht das leichtere aus.</p>
+    In Kurven <b>rollen</b> sie: Jäger bis 63°, Korvetten bis 29°, Großschiffe nur leicht.</p>
+    <p><b>Drehträgheit.</b> Großschiffe und Korvetten springen nicht auf volle Drehrate: Sie laufen mit einer Winkelbeschleunigung von
+    vier Drehraten je Sekunde an und lassen die Drehung vor dem Zielkurs auslaufen – schwere Rümpfe wirken schwer. Höchstdrehrate und Wendigkeit bleiben gleich.
+    Jäger wenden ohne Anlauf.</p>
+    <p><b>Kollisionsvermeidung.</b> Jedes Schiff schaut voraus: Für jedes Paar wird der Zeitpunkt der größten Annäherung berechnet. Kommen sich
+    zwei Rümpfe dort näher als ihre Radien × 1,15 plus Sicherheitsrand, weichen beide quer zur Annäherung aus – nach Masse gewichtet: Das kleinere macht
+    Platz, ein Giant fast gar nicht. Wer träge dreht, schaut weiter voraus. Wird es eng, bremst der Ausweichende zusätzlich. Die Ausweichrichtung ist
+    geglättet, damit niemand zuckt; Jäger untereinander sind ausgenommen (Luftkampf), weichen aber Großschiffen aus. Als letzte Sicherung trennt ein
+    Abstandshalter Rümpfe, die sich doch berühren, und Mikrosprünge landen nur auf freiem Raum.</p>
     <table><thead><tr><th>Typ</th><th class="r">Höchstgeschw.</th><th class="r">Drehrate</th><th class="r">Struktur St. 1 → 5 (${c.name})</th></tr></thead><tbody>
     ${TYPES.map(t=>`<tr><td>${t.name}</td><td class="r">${SIM.move[t.id].v} m/s</td><td class="r">${deg(SIM.move[t.id].turn)} °/s</td><td class="r">${nf(simHP(build(t.id,1,c.id)))} → ${nf(simHP(build(t.id,5,c.id)))} SP</td></tr>`).join('')}
     </tbody></table>
@@ -1439,7 +1547,7 @@ WIKI.mechanik = () => { const c=cult(); return {kicker:'Spiel', title:'Gefechtsm
       <tr><td>Spinal-Railgun (Giant)</td><td class="r">16 km</td><td>±10° vorn</td><td class="r">1</td><td class="r">0</td><td>Durchschlag-Lanze möglich</td></tr>
       <tr><td>Bugkanone (Korvette)</td><td class="r">5 km</td><td>±18° vorn</td><td class="r">je Rohr 1</td><td class="r">0,1</td><td></td></tr>
       <tr><td>Turm-/Batteriegeschütze</td><td class="r">6,5 km</td><td>rundum</td><td class="r">bis 12</td><td class="r">0,4</td><td>Abwehrtürme der Träger: 4 km</td></tr>
-      <tr><td>Laserbänke</td><td class="r">4,5 km</td><td>rundum</td><td class="r">5</td><td class="r">–</td><td>Strahl ohne Flugzeit, trifft zu 95 %</td></tr>
+      <tr><td>Laserbänke</td><td class="r">6,5 km</td><td>rundum</td><td class="r">5</td><td class="r">–</td><td>Strahl ohne Flugzeit, trifft zu 95 %; Dauerstrich über die ganze Runde</td></tr>
       <tr><td>Torpedos</td><td class="r">12 km</td><td>rundum</td><td class="r">bis 8</td><td class="r">–</td><td>zielsuchend, Start 550 m/s, +800 m/s², bis 2,2 km/s; ignorieren Magnetschilde</td></tr>
       <tr><td>Raketen</td><td class="r">12 km</td><td>rundum</td><td class="r">bis 8</td><td class="r">–</td><td>leichter und schneller: Start 800 m/s, +1.400 m/s², bis 3,2 km/s</td></tr>
     </tbody></table>
@@ -1448,6 +1556,20 @@ WIKI.mechanik = () => { const c=cult(); return {kicker:'Spiel', title:'Gefechtsm
     Die Staffelung ist kulturtypisch: Kraggar 0,045 s (fast eine einzige Breitseite), Ixari 0,07 s, Konvergenz 0,08 s, Terraner 0,09 s, Aurel 0,12 s,
     Vael 0,15 s (rollendes Lichtgewitter). Im <b>Rollfeuer</b> feuert jedes Rohr für sich – gleichmäßiger Beschuss. Das Datenblatt markiert Batteriegruppen mit „Salve“.</p>
     <p class="small muted mt">Kinetische Geschosse fliegen sichtbar mit ihrer echten Mündungsgeschwindigkeit und treffen erst bei Ankunft (Vorhalt auf die Zielbewegung). Fehlschüsse fliegen am Ziel vorbei weiter.</p>`},
+  {id:'sprengkoepfe', title:'Torpedos & Raketen: Flugzeit und Zünder', html:`
+    <p>Sprengköpfe haben <b>Treibstoff für das 1,4-Fache ihrer Reichweite</b> – genug für Umwege beim Zielsuchen, aber kein endloses Kreisen.
+    Die Flugzeit ergibt sich aus Startgeschwindigkeit, Beschleunigung und Höchstgeschwindigkeit:</p>
+    <table><thead><tr><th>Typ</th><th class="r">Start</th><th class="r">Beschleunigung</th><th class="r">Höchstgeschw.</th><th class="r">Lebensdauer bei 12 km Reichweite</th></tr></thead><tbody>
+      <tr><td>Torpedo</td><td class="r">550 m/s</td><td class="r">800 m/s²</td><td class="r">2,2 km/s</td><td class="r">${nf(warheadLife(550,800,2200,16800),1)} s</td></tr>
+      <tr><td>Rakete</td><td class="r">800 m/s</td><td class="r">1.400 m/s²</td><td class="r">3,2 km/s</td><td class="r">${nf(warheadLife(800,1400,3200,16800),1)} s</td></tr>
+    </tbody></table>
+    <ul class="clean mt">
+      <li><b>Kontaktzünder:</b> Erreicht der Sprengkopf den Rumpf, trifft er voll – sofern ihn kein Geleitschirm oder Sperrfeuer abfängt.</li>
+      <li><b>Ziel verloren</b> (zerstört oder getarnt): Der Suchkopf sucht ein neues Ziel in 3 km im 60°-Kegel voraus. Findet er keines, zerstört er sich nach spätestens 1,5 s.</li>
+      <li><b>Ende der Lebensdauer:</b> Selbstzerstörung mit <b>Annäherungszünder</b> – Gegner im Explosionsradius (60 m + 25 m je Sprengkopf der Salve) nehmen
+        bis zu 60 % Schaden mit linearem Abfall, sonst verpufft der Sprengkopf.</li>
+      <li>Die <a href="#mechanik/auswertung">Gefechtsauswertung</a> zählt abgefeuerte, abgefangene und verpuffte Sprengköpfe getrennt.</li>
+    </ul>`},
   {id:'treffer', title:'Trefferchance', html:`
     <pre><code>Treffer = L / (L + 100) × (1 − 0,045 × Wendigkeit × (1 − Nachführung)) × (1 − 0,45 × Entfernung / Reichweite)
           begrenzt auf 4 … 97 %        (L = Länge des Ziels in m)</code></pre>
@@ -1468,7 +1590,37 @@ Schaden   = SP × (1 − 18 % × Magnetstufe)   bzw. × (1 − 18 % × Reflexstu
     <p>Beispiele: 50-cm-Frontkanone mit 2,5 km/s → <b>${nf(simSP(shotE({cal:50,v:2.5})),1)} SP</b> ·
     8-cm-Automatikgeschütz mit 0,8 km/s → <b>${nf(simSP(shotE({cal:8,v:.8})),1)} SP</b> ·
     Laserbank 100 kW → <b>${nf(simSP(100e3*SIM.laserPuls),1)} SP</b> · Torpedo 150 MJ → <b>${nf(simSP(150e6),1)} SP</b>.</p>
-    <p class="small muted">Die Potenz 0,6 staucht die riesigen Energieunterschiede: Eine Spinal-Railgun bleibt verheerend, aber Automatikgeschütze sind nicht wertlos.</p>`},
+    <p class="small muted">Die Potenz 0,6 staucht die riesigen Energieunterschiede: Eine Spinal-Railgun bleibt verheerend, aber Automatikgeschütze sind nicht wertlos.</p>
+    <p class="note mt"><b>Eine Zeitbasis.</b> Eine Gefechtsrunde dauert ${SIM.runde} s; jede Waffengruppe feuert in dieser Zeit alle Rohre einmal. Laserbänke strahlen
+    im Dauerstrich über die ganze Runde, ihre Energie ist deshalb Leistung × ${SIM.laserPuls} s. Früher wurde mit 30 s Strahlzeit gerechnet – mehr Laserenergie,
+    als in eine 10-s-Runde passt. Alle Schadensangaben (Gefechtsrechner, Datenblatt, Gefechtsauswertung) stehen damit auf derselben Zeitbasis:
+    SP je Runde bzw. SP je Sekunde.</p>`},
+  {id:'schadensmodell', title:'Schadensmodell: Analyse der Schadensverteilung', html:`
+    <p>Gemessen in 16 KI-Gefechten (Stufe 2 und 4; Terraner–Kraggar, Vael–Ixari, Konvergenz–Aurel, Vael–Kraggar) mit der eingebauten Kampfstatistik.
+    Ziel war, Ursachen zu finden – nicht Schadenswerte pauschal anzugleichen.</p>
+    <table><thead><tr><th>Waffengruppe</th><th class="r">Anteil am Strukturschaden</th><th class="r">feuerbereit → gefeuert</th><th class="r">Trefferquote</th></tr></thead><tbody>
+      <tr><td><span class="dot" style="background:var(--s-spreng)"></span> Torpedos / Raketen</td><td class="r">45 %</td><td class="r">72 %</td><td class="r">57 %</td></tr>
+      <tr><td><span class="dot" style="background:var(--s-kin)"></span> Turmgeschütze</td><td class="r">18 %</td><td class="r">19 %</td><td class="r">31 %</td></tr>
+      <tr><td><span class="dot" style="background:var(--s-kin)"></span> Hauptkanonen</td><td class="r">13 %</td><td class="r">8 %</td><td class="r">32 %</td></tr>
+      <tr><td><span class="dot" style="background:var(--s-laser)"></span> Laserbänke</td><td class="r">11 %</td><td class="r">51 % <span class="faint">(vorher 27 %)</span></td><td class="r">97 %</td></tr>
+      <tr><td><span class="dot" style="background:var(--s-kin)"></span> Dachkanonen (Jäger)</td><td class="r">10 %</td><td class="r">9 %</td><td class="r">28 %</td></tr>
+      <tr><td><span class="dot" style="background:var(--s-kin)"></span> Frontgeschütze (Jäger)</td><td class="r">4 %</td><td class="r">6 %</td><td class="r">26 %</td></tr>
+      <tr><td><span class="dot" style="background:var(--s-kin)"></span> Automatikgeschütze</td><td class="r">1 %</td><td class="r">7 %</td><td class="r">17 %</td></tr>
+    </tbody></table>
+    <p class="mt"><b>Befunde</b></p>
+    <ul class="clean">
+      <li><b>Laser lagen meist außer Reichweite.</b> Großschiffe halten 70 % ihrer größten Haupt- oder Turmreichweite Abstand (bis 7 km); Laser reichten nur 4,5 km
+        und waren deshalb nur in gut einem Viertel der Zeit im Einsatz. Ein Strahl ohne Flugzeit und Streuung hat keinen Grund, kürzer zu reichen als ein Turmgeschütz:
+        Laser reichen jetzt <b>6,5 km</b> und sind doppelt so oft im Einsatz – ohne ihren Schaden je Treffer zu erhöhen.</li>
+      <li><b>Laser hatten eine falsche Zeitbasis.</b> 30 s Strahlzeit in einer 10-s-Runde; das ist jetzt korrigiert (siehe oben). Beide Korrekturen zusammen lassen den Laseranteil
+        etwa gleich, aber aus den richtigen Gründen: weniger Energie je Runde, dafür öfter in Reichweite.</li>
+      <li><b>Sprengköpfe dominieren zu Recht.</b> Sie reichen 12 km, ignorieren Magnetschilde und sind deshalb ab Fregattengröße das Hauptwerkzeug. Konter sind
+        Geleitschirm, das terranische Sperrfeuer und Abstand: Rund 15 % werden abgefangen, 13 % verpuffen am Ende ihrer Flugzeit.</li>
+      <li><b>Kinetik wird stark abgelenkt.</b> Magnetschilde fangen gut ein Drittel des kinetischen Rohschadens ab – gewollt, sie sind der Konter. Automatikgeschütze
+        sind Nahverteidigung und feuern nur, wenn Jäger oder Korvetten in 3 km kommen.</li>
+      <li><b>Überschuss.</b> Schwere Hauptkanonen zerstören Jäger mit einem Bruchteil ihres Schadens; der Rest verfällt als Überschuss und wird gesondert ausgewiesen.</li>
+      <li>Rund drei Viertel allen Schadens treffen Großschiffe, gut ein Fünftel Jäger.</li>
+    </ul>`},
   {id:'faehigkeiten', title:'Fähigkeiten im Simulator', html:`
     <table><thead><tr><th>Fähigkeit</th><th>Auslöser</th><th>Wirkung</th><th class="r">Abklingzeit</th></tr></thead><tbody>
       <tr><td>Durchschlag-Lanze</td><td>Hauptkanone feuert auf ein Ziel ab 100 m</td><td>+50 % Schaden, ignoriert 2 Magnetstufen</td><td class="r">30 s</td></tr>
@@ -1505,6 +1657,42 @@ Schaden   = SP × (1 − 18 % × Magnetstufe)   bzw. × (1 − 18 % × Reflexstu
     <table><tbody>
     ${CULTURES.map(k=>`<tr><td style="color:${k.color}"><b>${k.name}</b></td><td><b>${k.signature.name}</b> – ${SIM_SIG[k.id]}</td></tr>`).join('')}
     </tbody></table>`},
+  {id:'rassen', title:'Rassenfähigkeiten', html:`
+    <p>Jede Kultur hat einen <b>aktiven Flottenbefehl</b>. Welcher, bestimmt das <b>Flaggschiff</b> – das größte lebende Schiff einer Seite ab Korvettengröße;
+    fällt es, übernimmt das nächstgrößte, die Abklingzeit läuft weiter. Ausgeführt wird der Befehl vom <b>führenden Schiff an der Front</b>: dem Schiff mit den meisten
+    Gegnern in 6 km Umkreis. Dort wirkt er – nicht hinten beim Flaggschiff.</p>
+    <p>Du löst die Fähigkeit mit dem Knopf links oben oder ${kbd('X')} aus; Mausüber zeigt Wirkung, Dauer, Preis und Konter. Die KI wartet auf eine passende Lage
+    (z. B. Sperrfeuer, wenn viele Sprengköpfe anfliegen; Reparaturschwarm, wenn der Verband unter 70 % Struktur ist). Jeder Einsatz erscheint als Meldung, mit
+    eigenem Klang und sichtbarem Effekt; der Kampfflug zeigt ihn als Ereignis.</p>
+    ${CULTURES.map(k=>{ const a=RACE_AB[k.id]; return `<div class="panel mt" style="background:var(--panel2);border-left:4px solid ${k.color}">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b style="color:${k.color}">${k.name} · ${a.name}</b>
+        <span class="small muted">${a.art} · ${nf(a.dur)} s Dauer · ${nf(a.cd)} s Abklingzeit · ${a.reach?`Reichweite ${nf(a.reach/1000,1)} km, Wolke ${nf(a.radius/1000,1)} km`:`Umkreis ${nf(a.radius/1000,1)} km`}</span></div>
+      <p class="small">${a.text}</p>
+      <table class="small"><tbody>
+        <tr><td style="width:90px"><b>Wirkung</b></td><td>${a.strength}</td></tr>
+        <tr><td><b>Preis</b></td><td>${a.cost}</td></tr>
+        <tr><td><b>Konter</b></td><td>${a.counter}</td></tr>
+      </tbody></table></div>`; }).join('')}
+    <p class="small muted mt">Jede Fähigkeit hat einen spürbaren Preis und einen Konter aus einer anderen Kultur. Schaden aus Fähigkeiten (Sporen) führt die Auswertung als eigene Waffenart.</p>`},
+  {id:'auswertung', title:'Gefechtsauswertung', html:`
+    <p>${kbd('T')} oder der Knopf <b>Auswertung</b> öffnet die Statistik – während der Schlacht und am Ende. Alle Werte stehen auf <b>einer Zeitbasis</b>:
+    Schadenspunkte (SP) und Sekunden Simulationszeit. Zeitraffer und Pause ändern nichts an den Werten; Seiten lassen sich direkt vergleichen.</p>
+    <table><tbody>
+      <tr><td><b>Strukturschaden</b></td><td>was nach Schilden und Schutz-Energie tatsächlich am Rumpf ankam – ohne Überschuss</td></tr>
+      <tr><td><b>Abgelenkt</b></td><td>was Reflex- und Magnetschilde und die Schutz-Energie abgefangen haben (hätte ohne sie getroffen)</td></tr>
+      <tr><td><b>Überschuss</b></td><td>Schaden über die restliche Struktur hinaus – das Ziel war schon zerstört</td></tr>
+      <tr><td><b>SP/s Ø gesamt</b></td><td>Strukturschaden ÷ Sekunden der ganzen Schlacht</td></tr>
+      <tr><td><b>SP/s letzte 10 s</b></td><td>über das jüngste Zeitfenster – zeigt, wer gerade die Oberhand hat</td></tr>
+      <tr><td><b>SP/s Spitze</b></td><td>das stärkste 5-s-Fenster</td></tr>
+      <tr><td><b>Trefferquote</b></td><td>Treffer ÷ abgefeuerte Schüsse; bei Sprengköpfen zählt der Einschlag</td></tr>
+    </tbody></table>
+    <table class="mt"><thead><tr><th>Reiter</th><th>Inhalt</th></tr></thead><tbody>
+      <tr><td><b>Überblick</b></td><td>Strukturschaden verursacht und erhalten, SP/s (Ø, letzte 10 s, Spitze), abgelenkt (absolut und Anteil), Überschuss, Trefferquote, Abschüsse und Verluste, verlorener Flottenwert, Sprengköpfe (gestartet / abgefangen / verpufft)</td></tr>
+      <tr><td><b>Schadensarten</b></td><td>Kinetisch, Laser, Sprengkopf, Rammstoß, Biosäure als gestapelter Balken je Seite; darunter je Art der Schaden am Rumpf und was Schilde davon abgelenkt haben – so sieht man, wie viel gegen Schilde und wie viel gegen die Panzerung ging</td></tr>
+      <tr><td><b>Waffen</b></td><td>je Waffengruppe (Automatik-, Front-, Dach-, Turm-, Hauptgeschütze, Laser, Sprengköpfe, Rammstöße, Rassenfähigkeiten): Schaden, Anteil, SP/s, Schüsse, Trefferquote</td></tr>
+      <tr><td><b>Ziele</b></td><td>Strukturschaden nach Klasse des getroffenen Schiffs (Jäger, Korvetten, Großschiffe, Giants)</td></tr>
+      <tr><td><b>Verlauf</b></td><td>SP/s je 5-s-Fenster über die Zeit, alle Seiten auf derselben Achse; das laufende Fenster zählt nur die bereits vergangene Zeit</td></tr>
+    </tbody></table>`},
   {id:'sicht', title:'Tarnung & Sicht', html:`
     <p>Getarnte Schiffe sind für die Gegenseite unsichtbar und können nicht anvisiert werden, solange kein gegnerisches Schiff näher als 1,3 km ist
     und kein Kommando-Netz sie in 3,5 km aufdeckt. Eigene getarnte Schiffe erscheinen halbdurchsichtig flimmernd. In der Sandbox sieht man alles.</p>`},
@@ -1519,6 +1707,44 @@ const SIM_SIG = {
   aurel:'Feldwerften reparieren Aurel-Schiffe doppelt so schnell (10 % je Runde).',
 };
 function simHit(L, agil, track, rel){ return clamp(L/(L+100)*(1-0.045*agil*(1-track))*(1-0.45*rel), 0.04, 0.97); }
+// Flugzeit eines Sprengkopfs fuer 'reach' Meter (wie game/sim.py warhead_life)
+function warheadLife(v0, acc, vmax, reach){
+  const t1=(vmax-v0)/acc, s1=v0*t1+0.5*acc*t1*t1;
+  return s1>=reach ? (-v0+Math.sqrt(v0*v0+2*acc*reach))/acc : t1+(reach-s1)/vmax;
+}
+// Rassenfaehigkeiten (wie game/data.py ABILITIES): Dauer und Abklingzeit in s, Umkreis/Reichweite in m
+const RACE_AB = {
+  terra:{name:'Sperrfeuer', art:'Aktiv · Verband', dur:10, cd:60, radius:4000,
+    text:'Alle Großschiffe um das führende Schiff stellen Automatik- und Turmgeschütze auf Flakfeuer um.',
+    strength:'Fängt 60 % der anfliegenden Sprengköpfe ab · +40 % Schaden gegen Jäger und Korvetten',
+    cost:'Hauptkanonen und Torpedorohre der beteiligten Schiffe schweigen, solange das Sperrfeuer läuft',
+    counter:'Laser und schwere Kanonen werden nicht abgefangen – Vael und Kraggar-Hauptgeschütze durchdringen den Schirm.'},
+  vael:{name:'Prismenfokus', art:'Aktiv · Verband', dur:8, cd:55, radius:5000,
+    text:'Die Kristallgitter bündeln die Schiffsenergie in die Laserbänke.',
+    strength:'Laserbänke +60 % Schaden und +30 % Reichweite',
+    cost:'Die Energie fehlt im Antrieb: beteiligte Schiffe fliegen nur mit 60 % Tempo',
+    counter:'Reflexschilde dämpfen auch fokussierte Laser; wer schnell in den Nahbereich stößt, trifft die träge Formation.'},
+  krag:{name:'Blutrausch', art:'Aktiv · Verband', dur:12, cd:60, radius:5000,
+    text:'Die Kriegerkaste stürzt sich in den Nahkampf.',
+    strength:'+60 % Tempo, +40 % Wendigkeit · Rammstöße doppelt so stark, aus größerer Nähe und dreimal so oft',
+    cost:'Die Deckung wird vernachlässigt: +25 % erlittener Schaden',
+    counter:'Abstand halten und Feuer bündeln; Gravitationsanker und Systemübernahme stoppen den Ansturm.'},
+  ixari:{name:'Sporenwolke', art:'Aktiv · Gebiet', dur:15, cd:70, radius:1800, reach:6500,
+    text:'Das führende Schiff schleudert eine Wolke ätzender Sporen in den dichtesten Feindverband.',
+    strength:'Gegner in der Wolke: 40 % langsamer und Biosäure 1 % ihrer Struktur je Sekunde (Jäger und Korvetten 3 %)',
+    cost:'Das auslösende Schiff opfert 5 % seiner Struktur',
+    counter:'Die Wolke verlassen; Maschinen der Konvergenz haben keine Besatzung und sind immun.'},
+  konv:{name:'Systemübernahme', art:'Aktiv · Ziel', dur:6, cd:65, radius:5500,
+    text:'Das Kollektiv dringt in die Bordrechner der nächsten feindlichen Großschiffe ein.',
+    strength:'Bis zu 3 Großschiffe: alle Waffen 6 s stumm (EMP-Schirm verkürzt die Dauer um 20 % je Stufe)',
+    cost:'Das auslösende Schiff rechnet mit – seine eigenen Waffen schweigen ebenso lange',
+    counter:'EMP-Schirme (Ixari) verkürzen den Eingriff; Jäger und Korvetten sind nicht betroffen.'},
+  aurel:{name:'Reparaturschwarm', art:'Aktiv · Verband', dur:12, cd:75, radius:4000,
+    text:'Wartungsdrohnen schwärmen aus und flicken die Rümpfe im Flug.',
+    strength:'Schiffe im Umkreis reparieren 2,5 % ihrer Struktur je Sekunde (bis zu 30 %)',
+    cost:'Die Crews helfen mit: 30 % langsameres Nachladen aller beteiligten Schiffe',
+    counter:'Hoher Spitzenschaden in kurzer Zeit (Salven, Torpedos, Rammstöße) überholt die Reparatur; die Sporenwolke frisst die Heilung auf.'},
+};
 
 function renderWiki(tab){
   const p = WIKI[tab]();
@@ -1637,7 +1863,7 @@ document.addEventListener('change',e=>{
   if(el.id==='metricSel'){ S.metric=el.value; render(); }
   else if(el.dataset.pick){ const [side,k]=el.dataset.pick.split(':'); S[side]={...S[side],[k]:k==='c'?el.value:+el.value}; render(); }
   else if(el.dataset.lance){ S[el.dataset.lance]=el.checked; render(); }
-  else if(el.id==='pulseIn'){ S.pulse=clamp(+el.value||30,1,600); render(); }
+  else if(el.id==='distIn'){ S.dist=+el.value||4; render(); }
   else if(el.id==='factorIn'){ S.factor=Math.max(0.1,+el.value||2); render(); }
 });
 document.addEventListener('keydown',e=>{
